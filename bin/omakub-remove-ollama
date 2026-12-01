@@ -11,7 +11,11 @@ sudo systemctl disable ollama
 sudo rm /etc/systemd/system/ollama.service
 
 # Remove command
-sudo rm $(which ollama)
+ollama_path=$(command -v ollama)
+
+if [[ -n $ollama_path ]]; then
+  sudo rm "$ollama_path"
+fi
 
 # Remove installed models
 sudo rm -r /usr/share/ollama

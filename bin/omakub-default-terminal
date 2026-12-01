@@ -5,7 +5,8 @@
 # omakub:examples=omakub default terminal ghostty | omakub default terminal kitty
 
 if (($# == 0)); then
-  desktop_id=$(grep -vE '^($|#)' ~/.config/ubuntu-xdg-terminals.list 2>/dev/null | head -n 1)
+  # Same lookup order as xdg-terminal-exec on Ubuntu: the desktop's list first.
+  desktop_id=$(cat ~/.config/ubuntu-xdg-terminals.list ~/.config/xdg-terminals.list 2>/dev/null | grep -vE '^($|#)' | head -n 1)
   case "$desktop_id" in
   Alacritty.desktop) echo "alacritty" ;;
   com.mitchellh.ghostty.desktop) echo "ghostty" ;;
@@ -25,6 +26,7 @@ kitty) desktop_id="kitty.desktop"; name="Kitty"; glyph="" ;;
   ;;
 esac
 
+mkdir -p ~/.config
 cat >~/.config/ubuntu-xdg-terminals.list <<EOF
 # Terminal emulator preference order for xdg-terminal-exec
 # The first found and valid terminal will be used

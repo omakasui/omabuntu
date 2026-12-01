@@ -31,7 +31,7 @@ if [[ -n $TERMINAL ]]; then
     rm -f ~/.config/GNOME-xdg-terminals.list
 
     # Create the current config file with only the selected terminal
-    cat > "~/.config/ubuntu-xdg-terminals.list" << EOF
+    cat > ~/.config/ubuntu-xdg-terminals.list << EOF
 # Terminal emulator preference order for xdg-terminal-exec
 # The first found and valid terminal will be used
 $desktop_id

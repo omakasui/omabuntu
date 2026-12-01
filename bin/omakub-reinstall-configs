@@ -15,7 +15,11 @@ cp -R ~/.local/share/omakub/config/* ~/.config/
 cp ~/.local/share/omakub/default/bashrc ~/.bashrc
 echo '[[ -f ~/.bashrc ]] && . ~/.bashrc' | tee ~/.bash_profile >/dev/null
 
-$(bash $OMAKUB_PATH/install/config/theme.sh)
+# Apply the current theme again to the fresh configs. User themes stay.
+theme_name=$(cat ~/.config/omakub/current/theme.name 2>/dev/null || echo "tokyo-night")
+mkdir -p ~/.config/btop/themes
+ln -snf ~/.config/omakub/current/theme/btop.theme ~/.config/btop/themes/current.theme
+omakub-theme-set "$theme_name"
 
 omakub-refresh-gnome
 omakub-refresh-keybindings
