@@ -12,6 +12,14 @@ if [[ $(omakub-version-codename) == "resolute" && -d $extensions_dir/quick-setti
   sudo rm -f "$system_schemas_dir/org.gnome.shell.extensions.quick-settings-tweaks.gschema.xml"
 fi
 
+# Drop the schema copies of the current versions first: an update may split or rename
+# its schema files, and a stale copy that redefines a schema breaks the compilation.
+for schema in "$extensions_dir"/*/schemas/*.gschema.xml; do
+  if [[ -f $schema ]]; then
+    sudo rm -f "$system_schemas_dir/$(basename "$schema")"
+  fi
+done
+
 gext update --yes
 
 # Updated extensions may ship new settings keys: refresh the schema copies used by gsettings.
