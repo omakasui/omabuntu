@@ -9,6 +9,25 @@ set -e
 export CLICOLOR_FORCE=1
 exec > >(tee "/tmp/omakub-update.log") 2>&1
 
+# The repair reinstalls packages for several minutes: keep the machine awake where logind
+# lets this session hold the lock. Sessions over ssh usually cannot, and run it as is.
+can_inhibit_sleep() {
+  [[ -d /run/systemd/system ]] &&
+    systemd-inhibit --no-ask-password --what=sleep:idle --who=Omabuntu --why="Check" true 2>/dev/null
+}
+
+# Finish an Ubuntu release upgrade first: until then the Omakasui sources and pipx tools are broken.
+if omakub-update-release-pending >/dev/null; then
+  repair="$OMAKUB_PATH/install/release-upgrade/finish/all.sh"
+
+  if can_inhibit_sleep; then
+    systemd-inhibit --no-ask-password --what=sleep:idle --who=Omabuntu \
+      --why="Finishing the Ubuntu release upgrade" bash "$repair"
+  else
+    bash "$repair"
+  fi
+fi
+
 omakub-update-keyring
 omakub-update-system-pkgs
 omakub-update-gnome-extensions
