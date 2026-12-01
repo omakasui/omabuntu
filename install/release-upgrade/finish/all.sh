@@ -4,7 +4,8 @@ set -e
 state_dir="$HOME/.local/state/omakub/release-upgrade"
 mkdir -p "$state_dir"
 
-export OMAKUB_RELEASE_UPGRADE_FROM=$(omakub-update-release-pending)
+OMAKUB_RELEASE_UPGRADE_FROM=$(omakub-update-release-pending)
+export OMAKUB_RELEASE_UPGRADE_FROM
 export OMAKUB_RELEASE_UPGRADE_STATE="$state_dir"
 
 echo -e "\e[32m\nFinish the upgrade from Ubuntu $OMAKUB_RELEASE_UPGRADE_FROM to $(omakub-version-codename)\e[0m"
