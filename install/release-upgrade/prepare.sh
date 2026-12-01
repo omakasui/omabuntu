@@ -14,8 +14,15 @@ third_party_packages() {
       continue
     fi
 
+    # apt-helper also reads lists that apt keeps compressed.
     local lists_prefix=${release_file%InRelease}
-    cat "$lists_prefix"*_Packages 2>/dev/null | awk '$1 == "Package:" { print $2 }'
+    local packages_file
+
+    for packages_file in "$lists_prefix"*_Packages*; do
+      if [[ -f $packages_file ]]; then
+        /usr/lib/apt/apt-helper cat-file "$packages_file"
+      fi
+    done | awk '$1 == "Package:" { print $2 }'
   done | sort -u
 }
 
