@@ -10,8 +10,14 @@ export CLICOLOR_FORCE=1
 exec > >(tee "/tmp/omakub-update.log") 2>&1
 
 # Finish an Ubuntu release upgrade first: until then the Omakasui sources and pipx tools are broken.
+# The repair reinstalls packages for several minutes: keep the machine awake where logind runs.
 if omakub-update-release-pending >/dev/null; then
-  bash "$OMAKUB_PATH/install/release-upgrade/finish/all.sh"
+  if [[ -d /run/systemd/system ]]; then
+    systemd-inhibit --what=sleep:idle --who=Omabuntu --why="Finishing the Ubuntu release upgrade" \
+      bash "$OMAKUB_PATH/install/release-upgrade/finish/all.sh"
+  else
+    bash "$OMAKUB_PATH/install/release-upgrade/finish/all.sh"
+  fi
 fi
 
 omakub-update-keyring
