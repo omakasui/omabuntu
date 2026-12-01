@@ -17,7 +17,7 @@ if (( $(sudo apt-get -s autoremove 2>/dev/null | grep 'The following packages wi
 fi
 
 # If Flatpak is installed, update Flatpak packages
-if ! command -v "flatpak --version" &> /dev/null; then
+if omakub-cmd-present flatpak; then
   echo -e "\e[32m\nUpdate flatpak packages\e[0m"
   flatpak update -y
 fi
