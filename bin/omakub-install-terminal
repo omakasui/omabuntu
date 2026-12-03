@@ -26,9 +26,8 @@ desktop_path="/usr/share/applications/$desktop_id"
 
 # Install package
 if omakub-pkg-add "$package"; then
-  # Set as default terminal
+  # TERMINAL stays xdg-terminal-exec: xdg-terminals.list below picks the terminal.
   echo "Setting $package as new default terminal..."
-  omakub-env-set TERMINAL "$package"
 
   # Copy custom desktop entry for alacritty with X-TerminalArg* keys
   if [[ $package == "alacritty" ]]; then

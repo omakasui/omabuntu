@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omakub:summary=Remove an environment variable from Omabuntu's configuration.
+# omakub:summary=Remove an environment variable set with omakub-env-set.
 # omakub:args=<VAR_NAME>
 
 if (($# != 1)); then
@@ -9,8 +9,17 @@ if (($# != 1)); then
 fi
 
 var_name="$1"
+env_file="$HOME/.config/environment.d/90-omakub-env.conf"
 
-# Remove the environment variable from .bashrc
-sed -i "/export $var_name=/d" ~/.bashrc
+if [[ ! -f $env_file ]] || ! grep -q "^$var_name=" "$env_file"; then
+  echo "$var_name is not set with omakub-env-set"
+  exit 0
+fi
 
-echo -e "You can apply the change by running:\n\n  source ~/.bashrc\n"
+updated_file=$(mktemp)
+grep -v "^$var_name=" "$env_file" >"$updated_file"
+# Rewrite in place: mv would leave the 0600 mode of the temporary file.
+cat "$updated_file" >"$env_file"
+rm -f "$updated_file"
+
+echo "$var_name removed: new shells no longer set it, the rest of the session after the next login."

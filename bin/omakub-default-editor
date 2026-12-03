@@ -5,7 +5,13 @@
 # omakub:examples=omakub default editor | omakub default editor code | omakub default editor helix
 
 if (($# == 0)); then
-  sed -n 's/^export EDITOR=//p' ~/.bashrc
+  env_file="$HOME/.config/environment.d/90-omakub-env.conf"
+
+  if [[ -f $env_file ]] && grep -q '^EDITOR=' "$env_file"; then
+    sed -n 's/^EDITOR=//p' "$env_file"
+  else
+    echo "${EDITOR:-nvim}"
+  fi
   exit 0
 fi
 
