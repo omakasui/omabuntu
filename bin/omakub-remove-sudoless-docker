@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# omakub:summary=Go back to Docker through sudo by removing your user from the docker group.
+# omakub:requires-sudo=true
+
+set -e
+
+if omakub-sudo-docker --configured; then
+  echo "Sudoless Docker is not enabled: $USER is not in the docker group."
+  exit 0
+fi
+
+echo "Removing $USER from the docker group..."
+sudo gpasswd -d "$USER" docker >/dev/null
+
+# Group changes apply to new sessions only: see omakub-setup-sudoless-docker.
+# OMAKUB_DEFER_REBOOT lets a caller such as an update reboot at its own end.
+omakub-state set reboot-required
+
+echo
+echo "Sudoless Docker disabled: Docker goes through sudo again, and the Docker TUI"
+echo "asks for your password. It takes effect after a reboot."
+echo
+
+if [[ -z ${OMAKUB_DEFER_REBOOT:-} ]] && gum confirm "Reboot now?"; then
+  omakub-system-reboot
+fi

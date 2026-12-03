@@ -213,14 +213,25 @@ show_setup_menu() {
 show_setup_system_menu() {
   local options=""
 
- if omakub-toggle-enabled suspend-off; then
+  if omakub-toggle-enabled suspend-off; then
     options="$options󰒲  Enable Suspend"
   else
     options="$options󰒲  Disable Suspend"
   fi
 
+  # Offer the change the account's groups can still make.
+  if omakub-cmd-present docker; then
+    if omakub-sudo-docker --configured; then
+      options="$options\n  Enable Sudoless Docker"
+    else
+      options="$options\n  Disable Sudoless Docker"
+    fi
+  fi
+
   case $(menu "System" "$options") in
   *Suspend*) omakub-toggle-suspend ;;
+  *"Enable Sudoless Docker"*) present_terminal omakub-setup-sudoless-docker ;;
+  *"Disable Sudoless Docker"*) present_terminal omakub-remove-sudoless-docker ;;
   *) show_setup_menu ;;
   esac
 }

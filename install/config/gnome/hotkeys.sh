@@ -96,7 +96,7 @@ omakub-gnome-keybinding-add 'Browser' 'omakub-launch-browser --new-window' '<Shi
 omakub-gnome-keybinding-add 'Browser' 'omakub-launch-browser --new-window' '<Shift><Super>Return'
 omakub-gnome-keybinding-add 'Browser (private)' 'omakub-launch-browser --private' '<Shift><Alt><Super>b'
 omakub-gnome-keybinding-add 'File manager' 'nautilus --new-window' '<Shift><Super>f'
-omakub-gnome-keybinding-add 'Docker' 'omakub-launch-tui lazydocker' '<Super><Shift>d'
+omakub-gnome-keybinding-add 'Docker' 'omakub-launch-tui omakub-launch-docker-tui' '<Super><Shift>d'
 omakub-gnome-keybinding-add 'Music' 'spotify' '<Super><Shift>m'
 omakub-gnome-keybinding-add 'Editor' 'omakub-launch-editor' '<Super><Shift>n'
 
