@@ -1,0 +1,194 @@
+#!/bin/bash
+
+# omakub:summary=Check that packages, environment, theme state and configs match the Omabuntu 2 layout.
+# omakub:examples=omakub doctor
+
+# Read-only: every problem comes with the command that fixes it.
+# Exits 1 when a check fails; warnings alone keep it at 0.
+# Messages name paths with ~ on purpose: they are shown, never expanded.
+# shellcheck disable=SC2088
+
+OMAKUB_PATH="${OMAKUB_PATH:-$HOME/.local/share/omakub}"
+STATE_DIR="$HOME/.local/state/omakub"
+LEGACY_CURRENT="$HOME/.config/omakub/current"
+
+failures=0
+warnings=0
+
+section() {
+  printf '\n\e[1m%s\e[0m\n' "$1"
+}
+
+pass() {
+  printf '  \e[32m✓\e[0m %s\n' "$1"
+}
+
+warn() {
+  printf '  \e[33m!\e[0m %s\n' "$1"
+  if [[ -n ${2:-} ]]; then
+    printf '      %s\n' "$2"
+  fi
+  warnings=$((warnings + 1))
+}
+
+fail() {
+  printf '  \e[31m✗\e[0m %s\n' "$1"
+  if [[ -n ${2:-} ]]; then
+    printf '      %s\n' "$2"
+  fi
+  failures=$((failures + 1))
+}
+
+package_installed() {
+  dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q "install ok installed"
+}
+
+# Files of the product that must match the copy in the checkout.
+check_installed_copy() {
+  local target="$1"
+  local source="$2"
+  local fix="$3"
+
+  if [[ ! -f $target ]]; then
+    fail "$target is missing" "$fix"
+  elif ! cmp -s "$target" "$source"; then
+    warn "$target differs from the Omabuntu default" "$fix"
+  else
+    pass "$target"
+  fi
+}
+
+check_packages() {
+  local audit=""
+
+  section "Packages"
+
+  audit=$(dpkg --audit 2>&1)
+  if [[ -z $audit ]]; then
+    pass "dpkg reports no half-installed packages"
+  else
+    fail "dpkg reports packages to fix" "sudo dpkg --configure -a"
+  fi
+
+  if apt-get -o Debug::NoLocking=true check >/dev/null 2>&1; then
+    pass "apt dependencies are consistent"
+  else
+    fail "apt reports broken dependencies" "sudo apt-get -f install"
+  fi
+
+  if package_installed omakub-configs; then
+    pass "omakub-configs is installed"
+  else
+    fail "omakub-configs is not installed" "omakub pkg add omakub-configs"
+  fi
+
+  if omakub-cmd-present docker && ! package_installed omakub-docker; then
+    warn "Docker is installed without omakub-docker (log limits, container DNS, start on demand)" "omakub pkg add omakub-docker"
+  fi
+}
+
+check_environment() {
+  section "Environment"
+
+  check_installed_copy "$HOME/.config/environment.d/10-omakub.conf" \
+    "$OMAKUB_PATH/default/environment.d/10-omakub.conf" \
+    "bash $OMAKUB_PATH/install/config/environment.sh"
+  check_installed_copy /etc/profile.d/omakub.sh \
+    "$OMAKUB_PATH/default/profile.d/omakub.sh" \
+    "bash $OMAKUB_PATH/install/config/environment.sh"
+
+  if [[ -f $HOME/.config/environment.d/omakub.conf ]]; then
+    warn "~/.config/environment.d/omakub.conf is the 1.x copy, replaced by 10-omakub.conf" "rm ~/.config/environment.d/omakub.conf"
+  fi
+}
+
+check_state() {
+  section "Theme state"
+
+  if [[ -d $STATE_DIR/current/theme ]]; then
+    pass "current theme in ~/.local/state/omakub/current"
+  else
+    fail "no current theme in ~/.local/state/omakub/current" "omakub theme set \"Tokyo Night\""
+  fi
+
+  if [[ -L $LEGACY_CURRENT && $(readlink "$LEGACY_CURRENT") == "$STATE_DIR/current" ]]; then
+    pass "~/.config/omakub/current links to the state folder"
+  else
+    fail "~/.config/omakub/current is not the compatibility link" "omakub-state-setup"
+  fi
+
+  if [[ -f $STATE_DIR/upgraded-to-2 ]]; then
+    pass "home converted to the Omabuntu 2 layout"
+  else
+    fail "home still in the 1.x layout" "omakub-upgrade-to-2"
+  fi
+}
+
+check_configs() {
+  local files=()
+  local references=""
+  local file=""
+
+  section "Configs"
+
+  # The apps whose configs import theme files; a full scan of ~/.config would
+  # walk browser profiles.
+  for file in ~/.bashrc ~/.XCompose ~/.config/{alacritty,kitty,ghostty,tmux,git,btop,zellij,walker,elephant,opencode,fastfetch,imv,environment.d} ~/.config/starship.toml; do
+    if [[ -e $file ]]; then
+      files+=("$file")
+    fi
+  done
+
+  if ((${#files[@]} > 0)); then
+    references=$(grep -rIl --exclude='*.bak.*' '\.config/omakub/current' "${files[@]}" 2>/dev/null)
+  fi
+
+  if [[ -z $references ]]; then
+    pass "no config reads the theme through ~/.config/omakub/current"
+  else
+    while IFS= read -r file; do
+      warn "${file/#$HOME/\~} reads the theme through ~/.config/omakub/current, which goes away in 3.0" \
+        "replace it with ~/.local/state/omakub/current"
+    done <<<"$references"
+  fi
+
+  if [[ -f ~/.bashrc ]] && grep -q 'omakub/default/bash/rc' ~/.bashrc && ! grep -q 'omakub-configs/bash/rc' ~/.bashrc; then
+    warn "~/.bashrc loads only the Omabuntu additions: aliases, prompt and tools are missing" "omakub dotfiles reset bash"
+  fi
+
+  if [[ -f ~/.XCompose ]] && grep -q 'omakub/default/xcompose' ~/.XCompose; then
+    warn "~/.XCompose includes the 1.x emoji file, which goes away in 3.0" \
+      "include \"/usr/share/omakub-configs/base/xcompose/XCompose\" instead"
+  fi
+}
+
+check_docker() {
+  omakub-cmd-present docker || return 0
+
+  section "Docker"
+
+  if omakub-sudo-docker --configured; then
+    pass "Docker goes through sudo and polkit"
+  else
+    warn "$USER is in the docker group: root-equivalent without a password" "omakub remove sudoless-docker"
+  fi
+
+  if [[ -f /etc/systemd/system/docker.service.d/no-block-boot.conf ]]; then
+    warn "the 1.x no-block-boot.conf drop-in is still in place" \
+      "sudo rm /etc/systemd/system/docker.service.d/no-block-boot.conf && sudo systemctl daemon-reload"
+  fi
+}
+
+check_packages
+check_environment
+check_state
+check_configs
+check_docker
+
+echo
+if ((failures > 0)); then
+  echo "$failures failed, $warnings warnings."
+  exit 1
+fi
+
+echo "All checks passed, $warnings warnings."
