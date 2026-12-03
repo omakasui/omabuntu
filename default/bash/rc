@@ -1,7 +1,9 @@
-source ~/.local/share/omakub/default/bash/envs
-source ~/.local/share/omakub/default/bash/shell
-source ~/.local/share/omakub/default/bash/aliases
-source ~/.local/share/omakub/default/bash/functions
-source ~/.local/share/omakub/default/bash/prompt
-source ~/.local/share/omakub/default/bash/init
-[[ $- == *i* ]] && bind -f ~/.local/share/omakub/default/bash/inputrc
+# Omabuntu shell additions, sourced by ~/.bashrc after the omakub-configs defaults:
+# the session fallback, gum colors, the omakub completions and the transcoding helpers.
+_omakub_bash_dir="${BASH_SOURCE[0]%/*}"
+
+source "$_omakub_bash_dir/envs"
+source "$_omakub_bash_dir/completions"
+source "$_omakub_bash_dir/fns/transcoding"
+
+unset _omakub_bash_dir

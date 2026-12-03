@@ -1,23 +1,20 @@
-# Editor used by CLI
-export EDITOR="nvim"
-export SUDO_EDITOR="$EDITOR"
-
-# Fix BAT theme
-export BAT_THEME=ansi
-
-# Color man pages with bat
-export MANROFFOPT="-c"
-export MANPAGER="sh -c 'col -bx | batcat -l man -p'"
-
-# Gum
-if [ -f "$HOME/.local/state/omakub/current/theme/gum.env" ]; then
-  source $HOME/.local/state/omakub/current/theme/gum.env
-fi
-
 # OMAKUB_PATH, PATH, TERMINAL and XCURSOR_THEME come from environment.d and
 # /etc/profile.d. This fallback covers shells opened before the next login.
 if [[ -z ${OMAKUB_PATH:-} ]]; then
   source "$HOME/.local/share/omakub/default/profile.d/omakub.sh"
   export TERMINAL=xdg-terminal-exec
   export XCURSOR_THEME="Yaru"
+fi
+
+# Variables set with omakub-env-set reach the session at the next login;
+# new shells read them right away.
+if [[ -f $HOME/.config/environment.d/90-omakub-env.conf ]]; then
+  set -a
+  source "$HOME/.config/environment.d/90-omakub-env.conf"
+  set +a
+fi
+
+# Gum colors of the current theme
+if [[ -f $HOME/.local/state/omakub/current/theme/gum.env ]]; then
+  source "$HOME/.local/state/omakub/current/theme/gum.env"
 fi
