@@ -1,3 +1,4 @@
+run_logged $OMAKUB_INSTALL/config/environment.sh
 run_logged $OMAKUB_INSTALL/config/config.sh
 run_logged $OMAKUB_INSTALL/config/git.sh
 run_logged $OMAKUB_INSTALL/config/branding.sh

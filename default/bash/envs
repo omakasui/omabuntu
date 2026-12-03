@@ -9,17 +9,15 @@ export BAT_THEME=ansi
 export MANROFFOPT="-c"
 export MANPAGER="sh -c 'col -bx | batcat -l man -p'"
 
-# Fix Alacritty cursor display issues
-export XCURSOR_THEME="Yaru"
-
-# Terminal
-export TERMINAL=xdg-terminal-exec
-
 # Gum
 if [ -f "$HOME/.config/omakub/current/theme/gum.env" ]; then
   source $HOME/.config/omakub/current/theme/gum.env
 fi
 
-# Omabuntu
-export OMAKUB_PATH=$HOME/.local/share/omakub
-export PATH=$OMAKUB_PATH/bin:$PATH:$HOME/.local/bin
+# OMAKUB_PATH, PATH, TERMINAL and XCURSOR_THEME come from environment.d and
+# /etc/profile.d. This fallback covers shells opened before the next login.
+if [[ -z ${OMAKUB_PATH:-} ]]; then
+  source "$HOME/.local/share/omakub/default/profile.d/omakub.sh"
+  export TERMINAL=xdg-terminal-exec
+  export XCURSOR_THEME="Yaru"
+fi
