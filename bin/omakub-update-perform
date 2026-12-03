@@ -30,6 +30,12 @@ fi
 omakub-update-keyring
 omakub-update-system-pkgs
 omakub-update-gnome-extensions
+
+# A 1.x install that pulled the 2.0 code converts its home first, after a summary.
+if [[ ! -f $HOME/.local/state/omakub/upgraded-to-2 ]]; then
+  omakub-upgrade-to-2
+fi
+
 omakub-migrate
 omakub-hook post-update
 omakub-update-restart

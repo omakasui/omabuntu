@@ -1,0 +1,487 @@
+#!/bin/bash
+
+# omakub:summary=Convert a 1.x install to the Omabuntu 2 layout, after a summary of the changes.
+# omakub:args=[--dry-run] [--yes]
+# omakub:examples=omakub-upgrade-to-2 --dry-run | omakub-upgrade-to-2
+# omakub:requires-sudo=true
+
+# One command in place of many scattered migrations. Every step first describes
+# what it would change (--dry-run stops there), then, after a confirmation and a
+# backup of the configs it touches, applies it. Files you changed keep your
+# changes: they only get the include line or the new theme path.
+
+set -e
+
+DRY_RUN=false
+ASSUME_YES=false
+
+for argument in "$@"; do
+  case $argument in
+  --dry-run) DRY_RUN=true ;;
+  --yes | -y) ASSUME_YES=true ;;
+  -h | --help)
+    echo "Usage: omakub-upgrade-to-2 [--dry-run] [--yes]"
+    exit 0
+    ;;
+  *)
+    echo "Unknown option: $argument" >&2
+    exit 2
+    ;;
+  esac
+done
+
+# Changes go through the same guards as an update; see omakub-update-lock.
+if [[ $DRY_RUN == false ]]; then
+  if [[ -z ${OMAKUB_UPDATE_LOCKED:-} ]]; then
+    exec omakub-update-lock "$0" "$@"
+  fi
+
+  if [[ -z ${OMAKUB_UPDATE_AWAKE:-} ]]; then
+    exec omakub-update-stay-awake "$0" "$@"
+  fi
+fi
+
+OMAKUB_PATH="${OMAKUB_PATH:-$HOME/.local/share/omakub}"
+UPGRADE_DIR="$OMAKUB_PATH/install/upgrade-to-2"
+CONFIGS_DIR=/usr/share/omakub-configs
+STATE_DIR="$HOME/.local/state/omakub"
+MARKER="$STATE_DIR/upgraded-to-2"
+LEGACY_CURRENT=".config/omakub/current"
+STATE_CURRENT=".local/state/omakub/current"
+
+source "$UPGRADE_DIR/lib.sh"
+
+if [[ -f $MARKER ]]; then
+  echo "This home already uses the Omabuntu 2 layout."
+  exit 0
+fi
+
+# --- Helpers ------------------------------------------------------------------
+
+MODE=plan
+CHANGES=0
+REBOOT_NEEDED=false
+
+# In plan mode a step only describes itself; in apply mode it also acts.
+describe() {
+  if [[ $MODE == plan ]]; then
+    echo "  • $1"
+    CHANGES=$((CHANGES + 1))
+  else
+    echo -e "\e[32m$1\e[0m"
+  fi
+}
+
+applying() {
+  [[ $MODE == apply ]]
+}
+
+package_installed() {
+  dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q "install ok installed"
+}
+
+is_historic_default() {
+  local app="$1"
+  local file="$2"
+  local sha=""
+
+  sha=$(normalized_sha256 "$app" <"$file")
+  grep -q "^$app $sha$" "$UPGRADE_DIR/defaults"
+}
+
+replace_in_file() {
+  local file="$1"
+  local search="$2"
+  local replacement="$3"
+
+  SEARCH="$search" REPLACEMENT="$replacement" perl -0pi -e 's/\Q$ENV{SEARCH}\E/$ENV{REPLACEMENT}/g' "$file"
+}
+
+prepend_to_file() {
+  local file="$1"
+  local lines="$2"
+  local updated_file=""
+
+  updated_file=$(mktemp)
+  {
+    printf '%s\n\n' "$lines"
+    cat "$file"
+  } >"$updated_file"
+  cat "$updated_file" >"$file"
+  rm -f "$updated_file"
+}
+
+# The values 1.x font-set and font-size-set wrote into the terminal configs.
+read_legacy_font() {
+  local alacritty_file="$HOME/.config/alacritty/alacritty.toml"
+  local kitty_file="$HOME/.config/kitty/kitty.conf"
+
+  LEGACY_FONT=""
+  LEGACY_FONT_SIZE=""
+
+  if [[ -f $alacritty_file ]]; then
+    LEGACY_FONT=$(grep -oP '^\s*normal\s*=\s*\{\s*family\s*=\s*"\K[^"]+' "$alacritty_file" | head -n1)
+    LEGACY_FONT_SIZE=$(grep -oP '^size\s*=\s*\K[0-9.]+' "$alacritty_file" | head -n1)
+  elif [[ -f $kitty_file ]]; then
+    LEGACY_FONT=$(grep -oP '^font_family\s+\K.*' "$kitty_file" | head -n1)
+    LEGACY_FONT_SIZE=$(grep -oP '^font_size\s+\K[0-9.]+' "$kitty_file" | head -n1)
+  fi
+}
+
+# --- Steps --------------------------------------------------------------------
+
+step_packages() {
+  local packages=()
+
+  if ! package_installed omakub-configs; then
+    packages+=(omakub-configs)
+  fi
+
+  if omakub-cmd-present docker && ! package_installed omakub-docker; then
+    packages+=(omakub-docker)
+  fi
+
+  if ((${#packages[@]} > 0)); then
+    describe "Install ${packages[*]}"
+    if applying; then
+      omakub-pkg-add "${packages[@]}"
+    fi
+  fi
+}
+
+step_environment() {
+  if cmp -s "$HOME/.config/environment.d/10-omakub.conf" "$OMAKUB_PATH/default/environment.d/10-omakub.conf" &&
+    cmp -s /etc/profile.d/omakub.sh "$OMAKUB_PATH/default/profile.d/omakub.sh"; then
+    return 0
+  fi
+
+  describe "Put OMAKUB_PATH and PATH in ~/.config/environment.d/10-omakub.conf and /etc/profile.d/omakub.sh"
+  if applying; then
+    bash "$OMAKUB_PATH/install/config/environment.sh"
+  fi
+}
+
+step_state() {
+  if [[ -L $HOME/$LEGACY_CURRENT ]]; then
+    return 0
+  fi
+
+  describe "Move the current theme from ~/$LEGACY_CURRENT to ~/$STATE_CURRENT, with a link from the old path"
+  if applying; then
+    omakub-state-setup
+  fi
+}
+
+# Read before the configs change: the reset drops the font lines. Only values
+# that differ from the 1.x defaults were chosen by the user.
+step_font() {
+  read_legacy_font
+
+  if [[ -n $LEGACY_FONT && $LEGACY_FONT != "CaskaydiaMono Nerd Font" ]]; then
+    describe "Keep your font, $LEGACY_FONT, in ~/$STATE_CURRENT/font"
+    if applying; then
+      mkdir -p "$HOME/$STATE_CURRENT/font"
+      echo "$LEGACY_FONT" >"$HOME/$STATE_CURRENT/font/name"
+    fi
+  fi
+
+  if [[ -n $LEGACY_FONT_SIZE && $LEGACY_FONT_SIZE != 9 ]]; then
+    describe "Keep your font size, $LEGACY_FONT_SIZE, in ~/$STATE_CURRENT/font"
+    if applying; then
+      mkdir -p "$HOME/$STATE_CURRENT/font"
+      echo "$LEGACY_FONT_SIZE" >"$HOME/$STATE_CURRENT/font/size"
+    fi
+  fi
+
+  if applying; then
+    omakub-font-apply
+  fi
+}
+
+# Variables 1.x env-set appended to ~/.bashrc. TERMINAL is left out: xdg-terminals.list picks the terminal.
+step_editor() {
+  local editor=""
+
+  [[ -f $HOME/.bashrc ]] || return 0
+
+  editor=$(sed -n 's/^export EDITOR=//p' "$HOME/.bashrc" | tail -n1 | tr -d "\"'")
+  [[ -n $editor ]] || return 0
+
+  describe "Keep EDITOR=$editor in ~/.config/environment.d/90-omakub-env.conf"
+  if applying; then
+    omakub-env-set EDITOR "$editor" >/dev/null
+  fi
+}
+
+# The git identity the 1.x installer wrote into ~/.config/git/config.
+save_git_identity() {
+  GIT_NAME=$(git config --file "$HOME/.config/git/config" user.name 2>/dev/null || true)
+  GIT_EMAIL=$(git config --file "$HOME/.config/git/config" user.email 2>/dev/null || true)
+}
+
+restore_git_identity() {
+  if [[ -n $GIT_NAME ]]; then
+    git config --file "$HOME/.config/git/config" user.name "$GIT_NAME"
+  fi
+
+  if [[ -n $GIT_EMAIL ]]; then
+    git config --file "$HOME/.config/git/config" user.email "$GIT_EMAIL"
+  fi
+}
+
+convert_untouched() {
+  local app="$1"
+  local target="$2"
+
+  if [[ $app == environment || $app == terminals ]]; then
+    describe "Remove ~/$target: the 1.x default, replaced in 2.0"
+    if applying; then
+      rm -f "$HOME/$target"
+    fi
+    return 0
+  fi
+
+  describe "Reset ~/$target to the omakub-configs default (unchanged 1.x default)"
+  if applying; then
+    if [[ $app == git ]]; then
+      save_git_identity
+    fi
+
+    omakub dotfiles reset "$app" --yes >/dev/null
+
+    if [[ $app == git ]]; then
+      restore_git_identity
+    fi
+  fi
+}
+
+# Changed files keep the user's lines: only the include line or the theme path changes.
+# The ~ in the patterns is literal: the configs write it that way.
+# shellcheck disable=SC2088
+convert_changed() {
+  local app="$1"
+  local target="$2"
+  local file="$HOME/$target"
+
+  case $app in
+  bash)
+    if grep -q 'omakub/default/bash/rc' "$file" && ! grep -q 'omakub-configs/bash/rc' "$file"; then
+      describe "Load the omakub-configs shell defaults in ~/.bashrc, before your lines"
+      if applying; then
+        prepend_to_file "$file" "$(sed '/^# Add your own/,$d' "$CONFIGS_DIR/starter/.bashrc")"
+        sed -i '\|^source ~/.local/share/omakub/default/bash/rc$|d' "$file"
+      fi
+    fi
+    ;;
+  alacritty)
+    if grep -q "~/$LEGACY_CURRENT/theme/alacritty.toml" "$file"; then
+      describe "Import the omakub-configs defaults, the font and the theme from ~/$STATE_CURRENT in ~/$target"
+      if applying; then
+        replace_in_file "$file" "\"~/$LEGACY_CURRENT/theme/alacritty.toml\"" \
+          "\"$CONFIGS_DIR/base/alacritty/alacritty.toml\", \"~/$STATE_CURRENT/font/alacritty.toml\", \"~/$STATE_CURRENT/theme/alacritty.toml\""
+      fi
+    fi
+    ;;
+  kitty)
+    if grep -q "^include ~/$LEGACY_CURRENT/theme/kitty.conf" "$file"; then
+      describe "Include the omakub-configs defaults, the font and the theme from ~/$STATE_CURRENT in ~/$target"
+      if applying; then
+        replace_in_file "$file" "include ~/$LEGACY_CURRENT/theme/kitty.conf" \
+          "include $CONFIGS_DIR/base/kitty/kitty.conf
+include ~/$STATE_CURRENT/font/kitty.conf
+include ~/$STATE_CURRENT/theme/kitty.conf"
+      fi
+    fi
+    ;;
+  ghostty)
+    if grep -q "~/$LEGACY_CURRENT/theme/ghostty.conf" "$file"; then
+      describe "Load the font and the theme from ~/$STATE_CURRENT in ~/$target"
+      if applying; then
+        replace_in_file "$file" "config-file = ?\"~/$LEGACY_CURRENT/theme/ghostty.conf\"" \
+          "config-file = ?\"~/$STATE_CURRENT/font/ghostty.conf\"
+config-file = ?\"~/$STATE_CURRENT/theme/ghostty.conf\""
+      fi
+    fi
+    ;;
+  tmux)
+    if ! grep -q "$CONFIGS_DIR/base/tmux/tmux.conf" "$file"; then
+      describe "Include the omakub-configs defaults at the top of ~/$target, before your settings"
+      if applying; then
+        prepend_to_file "$file" "# tmux defaults from omakub-configs; settings below override them.
+source-file -q $CONFIGS_DIR/base/tmux/tmux.conf"
+      fi
+    fi
+    ;;
+  git)
+    if ! grep -q "$CONFIGS_DIR/base/git/config" "$file"; then
+      describe "Include the omakub-configs defaults at the top of ~/$target, before your settings"
+      if applying; then
+        prepend_to_file "$file" "# Git defaults from omakub-configs; settings below override them.
+[include]
+	path = $CONFIGS_DIR/base/git/config"
+      fi
+    fi
+    ;;
+  esac
+}
+
+step_configs() {
+  local app=""
+  local target=""
+
+  for app in "${UPGRADE_APPS[@]}"; do
+    target="${UPGRADE_TARGET[$app]}"
+    [[ -f $HOME/$target ]] || continue
+
+    if is_historic_default "$app" "$HOME/$target"; then
+      convert_untouched "$app" "$target"
+    else
+      convert_changed "$app" "$target"
+    fi
+  done
+}
+
+step_xcompose() {
+  local legacy_include='include "%H/.local/share/omakub/default/xcompose"'
+
+  [[ -f $HOME/.XCompose ]] && grep -qF "$legacy_include" "$HOME/.XCompose" || return 0
+
+  describe "Include the omakub-configs emoji in ~/.XCompose, keeping your entries"
+  if applying; then
+    replace_in_file "$HOME/.XCompose" "$legacy_include" "include \"$CONFIGS_DIR/base/xcompose/XCompose\""
+  fi
+}
+
+step_docker() {
+  local dropin=/etc/systemd/system/docker.service.d/no-block-boot.conf
+
+  if id -nG "$USER" 2>/dev/null | grep -qw docker; then
+    describe "Remove $USER from the docker group (root-equivalent): Docker goes through sudo, takes effect after a reboot"
+    if applying; then
+      OMAKUB_DEFER_REBOOT=1 omakub-remove-sudoless-docker >/dev/null
+      REBOOT_NEEDED=true
+    fi
+  fi
+
+  if [[ -f $dropin ]]; then
+    describe "Remove $dropin: Docker starts from its socket"
+    if applying; then
+      sudo rm -f "$dropin"
+      sudo systemctl daemon-reload
+    fi
+  fi
+}
+
+legacy_docker_keybinding() {
+  local bindings=""
+  local index=""
+  local schema="org.gnome.settings-daemon.plugins.media-keys.custom-keybinding"
+  local path="/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings"
+
+  omakub-cmd-present gsettings || return 1
+
+  bindings=$(gsettings get org.gnome.settings-daemon.plugins.media-keys custom-keybindings 2>/dev/null)
+  while read -r index; do
+    if [[ $(gsettings get "$schema:$path/custom$index/" command 2>/dev/null) == "'omakub-launch-tui lazydocker'" ]]; then
+      return 0
+    fi
+  done < <(grep -oP 'custom\K[0-9]+' <<<"$bindings")
+
+  return 1
+}
+
+step_launchers() {
+  if grep -qs '^Exec=.* lazydocker$' "$HOME/.local/share/applications/Docker.desktop"; then
+    describe "Open the Docker app through polkit"
+    if applying; then
+      omakub-tui-install "Docker" "omakub-launch-docker-tui" "$HOME/.local/share/applications/icons/Docker.png" >/dev/null
+    fi
+  fi
+
+  if legacy_docker_keybinding; then
+    describe "Open Docker from Super+Shift+D through polkit"
+    if applying; then
+      omakub-gnome-keybinding-add 'Docker' 'omakub-launch-tui omakub-launch-docker-tui' '<Super><Shift>d'
+    fi
+  fi
+}
+
+# 1.x migrations are superseded by this command; 2.x ones start after it.
+step_migrations() {
+  local file=""
+
+  describe "Mark the 1.x migrations as done"
+  if applying; then
+    mkdir -p "$STATE_DIR/migrations"
+    for file in "$OMAKUB_PATH"/migrations/*.sh; do
+      touch "$STATE_DIR/migrations/$(basename "$file")"
+    done
+  fi
+}
+
+step_theme() {
+  [[ -f $HOME/$STATE_CURRENT/theme.name || -f $HOME/$LEGACY_CURRENT/theme.name ]] || return 0
+
+  describe "Apply the current theme again, for the btop and zellij theme links"
+  if applying; then
+    OMAKUB_THEME_SKIP_BACKGROUND=1 omakub-theme-set "$(<"$HOME/$STATE_CURRENT/theme.name")" >/dev/null
+  fi
+}
+
+STEPS=(step_packages step_environment step_state step_font step_editor step_configs step_xcompose step_docker step_launchers step_migrations step_theme)
+
+run_steps() {
+  local step=""
+
+  for step in "${STEPS[@]}"; do
+    "$step"
+  done
+}
+
+backup_configs() {
+  local backup_dir=""
+  local target=""
+
+  backup_dir="$STATE_DIR/backups/upgrade-to-2-$(date +%Y%m%d-%H%M%S)"
+
+  for target in "${UPGRADE_TARGET[@]}" .XCompose; do
+    if [[ -f $HOME/$target ]]; then
+      mkdir -p "$(dirname "$backup_dir/$target")"
+      cp -a "$HOME/$target" "$backup_dir/$target"
+    fi
+  done
+
+  echo "Configs backed up to ${backup_dir/#$HOME/\~}"
+}
+
+# --- Main ---------------------------------------------------------------------
+
+echo "Omabuntu 2 changes for this install:"
+MODE=plan
+run_steps
+echo
+
+if [[ $DRY_RUN == true ]]; then
+  echo "Dry run: nothing changed."
+  exit 0
+fi
+
+if [[ $ASSUME_YES == false ]] && ! gum confirm "Apply these $CHANGES changes?"; then
+  echo "Nothing changed. Omabuntu 2 needs them: run omakub-upgrade-to-2 when ready."
+  exit 1
+fi
+
+omakub-update-authorize $$
+backup_configs
+
+MODE=apply
+run_steps
+
+touch "$MARKER"
+echo
+echo "This install now uses the Omabuntu 2 layout. omakub doctor checks it."
+
+# omakub-update-restart offers the reboot at the end of an update.
+if [[ $REBOOT_NEEDED == true ]]; then
+  echo "Reboot to apply the docker group change."
+fi
