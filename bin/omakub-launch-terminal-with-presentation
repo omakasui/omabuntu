@@ -3,5 +3,12 @@
 # omakub:summary=Launch a floating terminal with the Omabuntu presentation wrapper.
 # omakub:args=<command>
 
+# Commands opened from the menu run in a non-interactive shell that skips ~/.bashrc:
+# export the current theme's gum colors here, so they follow theme switches too.
+gum_env="$HOME/.config/omakub/current/theme/gum.env"
+if [[ -f $gum_env ]]; then
+  source "$gum_env"
+fi
+
 cmd="$*"
 xdg-terminal-exec bash -c "omakub-show-logo; $cmd; if [ \$? -ne 130 ]; then omakub-show-done; fi"
