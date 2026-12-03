@@ -3,25 +3,14 @@
 # omakub:summary=Show current monospace font size
 # omakub:examples=omakub font size current
 
-CURRENT_TERMINAL=$(omakub-terminal-current)
+# Set with omakub-font-size-set; otherwise the default of omakub-configs.
+size_file="$HOME/.local/state/omakub/current/font/size"
+default_config="/usr/share/omakub-configs/base/alacritty/alacritty.toml"
 
-if [[ -z $CURRENT_TERMINAL ]]; then
-  echo "No terminal found"
-  exit 1
+if [[ -f $size_file ]]; then
+  cat "$size_file"
+elif [[ -f $default_config ]]; then
+  grep -oP '^size\s*=\s*\K[0-9.]+' "$default_config" | head -n1
+else
+  echo "Unknown"
 fi
-
-case "${CURRENT_TERMINAL,,}" in
-  alacritty)
-    grep -oP 'size\s*=\s*\K[0-9]+' ~/.config/alacritty/alacritty.toml | head -n1
-    ;;
-  kitty)
-    grep -oP '^font_size\s+\K.*' ~/.config/kitty/kitty.conf | head -n1
-    ;;
-  ghostty)
-    grep -oP '^font-size\s*=\s*\K[0-9]+' ~/.config/ghostty/config | head -n1
-    ;;
-  *)
-    echo "Unsupported terminal: $CURRENT_TERMINAL"
-    exit 1
-    ;;
-esac
