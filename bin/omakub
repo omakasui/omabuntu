@@ -3,6 +3,13 @@
 set -o pipefail
 
 OMAKUB_BIN_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+# Commands installed by packages live in the plugin folder. The product's own
+# commands are looked up first, so a package cannot shadow them.
+OMAKUB_PLUGIN_DIR="${OMAKUB_PLUGIN_DIR:-/usr/lib/omakub/bin}"
+COMMAND_DIRS=("$OMAKUB_BIN_DIR")
+if [[ -d $OMAKUB_PLUGIN_DIR && $OMAKUB_PLUGIN_DIR != "$OMAKUB_BIN_DIR" ]]; then
+  COMMAND_DIRS+=("$OMAKUB_PLUGIN_DIR")
+fi
 METADATA_SCAN_LIMIT=80
 
 COMMAND_KEYS=()
@@ -33,6 +40,7 @@ GROUP_DESCRIPTIONS[channel]="Omabuntu release channel management"
 GROUP_DESCRIPTIONS[cmd]="Command and shortcut helpers"
 GROUP_DESCRIPTIONS[config]="System configuration helpers"
 GROUP_DESCRIPTIONS[debug]="Diagnostics and support logs"
+GROUP_DESCRIPTIONS[dotfiles]="Default configs from omakub-configs"
 GROUP_DESCRIPTIONS[dev]="Omabuntu development tools"
 GROUP_DESCRIPTIONS[env]="Bash environment management"
 GROUP_DESCRIPTIONS[font]="Font management"
@@ -258,49 +266,80 @@ register_command() {
   IFS="$old_ifs"
 }
 
+# Sets COMMAND_PATH to the executable of a command binary, from the first
+# command folder that has it.
+find_command_path() {
+  local binary="$1"
+  local dir=""
+
+  COMMAND_PATH=""
+  for dir in "${COMMAND_DIRS[@]}"; do
+    if [[ -f $dir/$binary && -x $dir/$binary ]]; then
+      COMMAND_PATH="$dir/$binary"
+      return 0
+    fi
+  done
+
+  return 1
+}
+
+# Sets COMMAND_FILES to the executables matching a glob in the command folders.
+# A name found in an earlier folder hides the same name in later ones.
+find_command_files() {
+  local pattern="$1"
+  local dir=""
+  local file=""
+  local -A seen=()
+
+  COMMAND_FILES=()
+  for dir in "${COMMAND_DIRS[@]}"; do
+    for file in "$dir"/$pattern; do
+      [[ -f $file && -x $file ]] || continue
+      [[ -z ${seen[${file##*/}]:-} ]] || continue
+
+      seen[${file##*/}]=1
+      COMMAND_FILES+=("$file")
+    done
+  done
+}
+
 load_commands() {
   local file=""
 
-  for file in "$OMAKUB_BIN_DIR"/omakub-*; do
-    [[ -f $file && -x $file ]] || continue
+  find_command_files "omakub-*"
+  for file in "${COMMAND_FILES[@]}"; do
     register_command "$file"
   done
-
 }
 
 load_command_by_binary() {
   local binary="$1"
-  local file="$OMAKUB_BIN_DIR/$binary"
 
-  [[ -f $file && -x $file ]] || return 1
-  register_command "$file"
+  find_command_path "$binary" || return 1
+  register_command "$COMMAND_PATH"
 }
 
 load_child_commands_by_binary() {
   local binary="$1"
   local file=""
 
-  for file in "$OMAKUB_BIN_DIR/$binary"-*; do
-    [[ -f $file && -x $file ]] || continue
+  find_command_files "$binary-*"
+  for file in "${COMMAND_FILES[@]}"; do
     register_command "$file"
   done
 }
 
 group_has_child_commands() {
   local group="$1"
-  local file=""
 
-  for file in "$OMAKUB_BIN_DIR/omakub-$group"-*; do
-    [[ -f $file && -x $file ]] && return 0
-  done
-
-  return 1
+  find_command_files "omakub-$group-*"
+  (( ${#COMMAND_FILES[@]} > 0 ))
 }
 
 group_has_binary_commands() {
   local group="$1"
 
-  [[ -x $OMAKUB_BIN_DIR/omakub-$group ]] && return 0
+  find_command_path "omakub-$group" && return 0
   group_has_child_commands "$group"
 }
 
@@ -321,15 +360,14 @@ load_group_commands() {
   local group="$1"
   local file=""
 
-  if [[ -f $OMAKUB_BIN_DIR/omakub-$group && -x $OMAKUB_BIN_DIR/omakub-$group ]]; then
-    register_command "$OMAKUB_BIN_DIR/omakub-$group"
+  if find_command_path "omakub-$group"; then
+    register_command "$COMMAND_PATH"
   fi
 
-  for file in "$OMAKUB_BIN_DIR/omakub-$group"-*; do
-    [[ -f $file && -x $file ]] || continue
+  find_command_files "omakub-$group-*"
+  for file in "${COMMAND_FILES[@]}"; do
     register_command "$file"
   done
-
 }
 
 resolve_direct_route() {
@@ -339,14 +377,12 @@ resolve_direct_route() {
   local prefix_count=0
   local route=""
   local binary=""
-  local candidate=""
 
   for (( prefix_count = argc; prefix_count >= 1; prefix_count-- )); do
     route="omakub $(join_words " " "${args[@]:0:prefix_count}")"
 
     binary="omakub-$(join_words "-" "${args[@]:0:prefix_count}")"
-    candidate="$OMAKUB_BIN_DIR/$binary"
-    if [[ -f $candidate && -x $candidate ]]; then
+    if find_command_path "$binary"; then
       DIRECT_RESOLVED_BINARY="$binary"
       DIRECT_RESOLVED_COUNT="$prefix_count"
       DIRECT_RESOLVED_ROUTE="$route"
@@ -658,7 +694,7 @@ show_commands_check() {
       done < <(pipe_values_as_lines "${COMMAND_METADATA_ERRORS[$key]}")
     fi
 
-    if [[ ! -x $OMAKUB_BIN_DIR/${COMMAND_BINARY[$key]} ]]; then
+    if ! find_command_path "${COMMAND_BINARY[$key]}"; then
       echo "Missing binary: ${COMMAND_BINARY[$key]}" >&2
       failures=$((failures + 1))
     fi
@@ -909,7 +945,8 @@ dispatch_fast_or_help() {
 
   if resolve_direct_route "$#" "${args[@]}"; then
     remaining=("${args[@]:DIRECT_RESOLVED_COUNT}")
-    binary_path="$OMAKUB_BIN_DIR/$DIRECT_RESOLVED_BINARY"
+    find_command_path "$DIRECT_RESOLVED_BINARY"
+    binary_path="$COMMAND_PATH"
 
     if (( ${#remaining[@]} > 0 )) && [[ ${remaining[0]} == "--help" || ${remaining[0]} == "-h" ]]; then
       if ! load_command_by_binary "$DIRECT_RESOLVED_BINARY"; then
@@ -984,7 +1021,8 @@ dispatch_or_help() {
       return 0
     fi
 
-    binary_path="$OMAKUB_BIN_DIR/${COMMAND_BINARY[$key]}"
+    find_command_path "${COMMAND_BINARY[$key]}"
+    binary_path="$COMMAND_PATH"
     if [[ ! -x $binary_path ]]; then
       echo "Binary is missing or not executable: ${COMMAND_BINARY[$key]}" >&2
       return 127
