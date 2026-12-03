@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omakub:summary=Copies the named config from ~/.local/share/omakub/config/X/Y/Z -> ~/.config/X/Y/Z.
+# omakub:summary=Reset the named config in ~/.config to its default: omakub-configs apps through dotfiles reset, the others from ~/.local/share/omakub/config.
 # omakub:args=<config-path>
 
 config_file=$1
@@ -15,6 +15,16 @@ if [[ -z $config_file ]]; then
     $0 alacritty/alacritty.toml
 USAGE
   exit 1
+fi
+
+# Apps covered by omakub-configs go back to the package default, with a backup.
+configs_apps=/usr/share/omakub-configs/apps
+if [[ -f $configs_apps ]]; then
+  configs_app=$(awk -v path=".config/$config_file" '$1 !~ /^#/ && $3 == path { print $1 }' "$configs_apps")
+
+  if [[ -n $configs_app ]]; then
+    exec omakub dotfiles reset "$configs_app" --yes
+  fi
 fi
 
 # Backup the destination file (with timestamp) to avoid clobbering (Ex: alacritty.toml.bak.1753817951)

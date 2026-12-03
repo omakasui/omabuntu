@@ -11,9 +11,14 @@ if (( EUID == 0 )); then
 fi
 
 echo "Resetting all Omabuntu configs"
+
+# Apps covered by omakub-configs: each file is backed up, then reset.
+while read -r configs_app; do
+  omakub dotfiles reset "$configs_app" --yes
+done < <(awk '$1 !~ /^#/ && NF { print $1 }' /usr/share/omakub-configs/apps)
+
+# The other apps keep a copy from the Omabuntu checkout.
 cp -R ~/.local/share/omakub/config/* ~/.config/
-cp ~/.local/share/omakub/default/bashrc ~/.bashrc
-echo '[[ -f ~/.bashrc ]] && . ~/.bashrc' | tee ~/.bash_profile >/dev/null
 
 # Apply the current theme again to the fresh configs. User themes stay.
 theme_name=$(cat ~/.local/state/omakub/current/theme.name 2>/dev/null || echo "tokyo-night")
