@@ -7,6 +7,12 @@ _omakub_complete() {
   bin_dir=$(dirname -- "$(readlink -f -- "$omakub_path" 2>/dev/null || printf '%s' "$omakub_path")")
   [[ -d $bin_dir ]] || return 0
 
+  # Commands from packages live in the plugin folder, as in the dispatcher.
+  local command_dirs=("$bin_dir")
+  if [[ -d /usr/lib/omakub/bin ]]; then
+    command_dirs+=(/usr/lib/omakub/bin)
+  fi
+
   local prefix="omakub"
   local i part
   for ((i = 1; i < COMP_CWORD; i++)); do
@@ -17,18 +23,20 @@ _omakub_complete() {
 
   local -A seen=()
   local candidates=()
-  local file basename rest next
+  local dir file basename rest next command_file=""
 
   shopt -s nullglob
-  for file in "$bin_dir/$prefix"-*; do
-    [[ -f $file && -x $file ]] || continue
-    basename="${file##*/}"
-    rest="${basename#"$prefix"-}"
-    next="${rest%%-*}"
-    if [[ -n $next && -z ${seen[$next]:-} ]]; then
-      seen[$next]=1
-      candidates+=("$next")
-    fi
+  for dir in "${command_dirs[@]}"; do
+    for file in "$dir/$prefix"-*; do
+      [[ -f $file && -x $file ]] || continue
+      basename="${file##*/}"
+      rest="${basename#"$prefix"-}"
+      next="${rest%%-*}"
+      if [[ -n $next && -z ${seen[$next]:-} ]]; then
+        seen[$next]=1
+        candidates+=("$next")
+      fi
+    done
   done
   shopt -u nullglob
 
@@ -40,9 +48,16 @@ _omakub_complete() {
     candidates+=("--all" "--json" "--markdown" "--check")
   fi
 
-  if (( ${#candidates[@]} == 0 )) && [[ -x $bin_dir/$prefix ]]; then
+  for dir in "${command_dirs[@]}"; do
+    if [[ -x $dir/$prefix ]]; then
+      command_file="$dir/$prefix"
+      break
+    fi
+  done
+
+  if (( ${#candidates[@]} == 0 )) && [[ -n $command_file ]]; then
     local args enum
-    args=$(grep -m 1 '^# omakub:args=<' "$bin_dir/$prefix" 2>/dev/null)
+    args=$(grep -m 1 '^# omakub:args=<' "$command_file" 2>/dev/null)
     enum="${args#*<}"
     enum="${enum%%>*}"
 
