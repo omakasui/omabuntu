@@ -34,6 +34,12 @@ if omakub-update-release-pending >/dev/null; then
   exec omakub-update -y
 fi
 
+# The 2.x release upgrade expects the 2.0 layout: packages, environment and state.
+if [[ ! -f $HOME/.local/state/omakub/upgraded-to-2 ]]; then
+  echo "Run omakub update first: it converts this install to Omabuntu 2, which the release upgrade needs."
+  exit 1
+fi
+
 current_codename=$(omakub-version-codename)
 target_codename=${NEXT_RELEASE[$current_codename]}
 
