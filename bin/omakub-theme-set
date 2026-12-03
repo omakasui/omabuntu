@@ -48,6 +48,23 @@ mv "$NEXT_THEME_PATH" "$CURRENT_THEME_PATH"
 # Store theme name for reference
 echo "$THEME_NAME" > "$HOME/.local/state/omakub/current/theme.name"
 
+# Apps that pick a theme by name read "current" from their own folder.
+# A real file there is the user's own theme: leave it alone.
+link_app_theme() {
+  local theme_file="$1"
+  local app_link="$2"
+
+  if [[ -e $app_link && ! -L $app_link ]]; then
+    return 0
+  fi
+
+  mkdir -p "$(dirname "$app_link")"
+  ln -snf "$CURRENT_THEME_PATH/$theme_file" "$app_link"
+}
+
+link_app_theme btop.theme "$HOME/.config/btop/themes/current.theme"
+link_app_theme zellij.kdl "$HOME/.config/zellij/themes/current.kdl"
+
 # Change background with theme
 if [[ $OMAKUB_THEME_SKIP_BACKGROUND != "1" ]]; then
   omakub-theme-bg-next
