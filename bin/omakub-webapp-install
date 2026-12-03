@@ -5,7 +5,7 @@
 
 set -e
 
-ICON_DIR="$HOME/.local/share/applications/icons"
+ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
 
 if (( $# < 3 )); then
   echo -e "\e[32mLet's create a new web app you can start with the app launcher.\n\e[0m"
@@ -80,6 +80,7 @@ Icon=$ICON_PATH
 StartupNotify=true
 StartupWMClass=$(echo "$APP_NAME" | sed 's/[^a-zA-Z0-9]//g' | tr '[:upper:]' '[:lower:]')
 Categories=GTK;
+X-Omakub-WebApp=true
 EOF
 
 # Add mime types if provided

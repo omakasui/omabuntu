@@ -490,6 +490,63 @@ step_docker() {
   fi
 }
 
+LEGACY_ICON_DIR="$HOME/.local/share/applications/icons"
+ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
+
+# 1.x web apps and TUIs: icons in a folder no icon theme reads, no key to find them by.
+legacy_launchers() {
+  local file=""
+
+  for file in "$HOME"/.local/share/applications/*.desktop; do
+    if [[ -f $file ]] && grep -q "^Icon=$LEGACY_ICON_DIR/" "$file"; then
+      echo "$file"
+    fi
+  done
+}
+
+# Web apps run omakub-launch-webapp; TUIs run in xdg-terminal-exec. Only files
+# with a 1.x icon get here, so launchers the user wrote by hand are left alone.
+launcher_key() {
+  local file="$1"
+
+  if grep -q '^Exec=omakub-launch-webapp ' "$file"; then
+    echo "X-Omakub-WebApp=true"
+  elif grep -q '^Exec=xdg-terminal-exec ' "$file"; then
+    echo "X-Omakub-TUI=true"
+  fi
+}
+
+step_launcher_icons() {
+  local launchers=()
+  local file=""
+  local key=""
+
+  mapfile -t launchers < <(legacy_launchers)
+
+  if ((${#launchers[@]} > 0)); then
+    describe "Move the icons of ${#launchers[@]} web apps and TUIs to ~/.local/share/icons and mark the launchers for omakub-webapp-remove and omakub-tui-remove"
+    if applying; then
+      for file in "${launchers[@]}"; do
+        key=$(launcher_key "$file")
+
+        sed -i "s|^Icon=$LEGACY_ICON_DIR/|Icon=$ICON_DIR/|" "$file"
+        if [[ -n $key ]] && ! grep -qx "$key" "$file"; then
+          echo "$key" >>"$file"
+        fi
+      done
+    fi
+  fi
+
+  if [[ -d $LEGACY_ICON_DIR ]]; then
+    describe "Move ~/.local/share/applications/icons to ~/.local/share/icons/hicolor/256x256/apps"
+    if applying; then
+      mkdir -p "$ICON_DIR"
+      cp -a "$LEGACY_ICON_DIR"/. "$ICON_DIR"/
+      rm -rf "$LEGACY_ICON_DIR"
+    fi
+  fi
+}
+
 legacy_docker_keybinding() {
   local bindings=""
   local index=""
@@ -512,7 +569,7 @@ step_launchers() {
   if grep -qs '^Exec=.* lazydocker$' "$HOME/.local/share/applications/Docker.desktop"; then
     describe "Open the Docker app through polkit"
     if applying; then
-      omakub-tui-install "Docker" "omakub-launch-docker-tui" "$HOME/.local/share/applications/icons/Docker.png" >/dev/null
+      omakub-tui-install "Docker" "omakub-launch-docker-tui" "$HOME/.local/share/icons/hicolor/256x256/apps/Docker.png" >/dev/null
     fi
   fi
 
@@ -546,7 +603,7 @@ step_theme() {
   fi
 }
 
-STEPS=(step_packages step_system step_apt_sources step_environment step_state step_font step_editor step_configs step_xcompose step_docker step_launchers step_migrations step_theme)
+STEPS=(step_packages step_system step_apt_sources step_environment step_state step_font step_editor step_configs step_xcompose step_docker step_launcher_icons step_launchers step_migrations step_theme)
 
 run_steps() {
   local step=""
