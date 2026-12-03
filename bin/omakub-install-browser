@@ -56,7 +56,7 @@ brave)
 firefox)
   omakub-install-browser-firefox || exit 1
 
-  setup_firefox_preferences /usr/lib/firefox/distribution
+  # The policies come from omakub-base, in /etc/firefox/policies.
   setup_firefox_wayland
   announce_browser_installed "Firefox"
   ;;

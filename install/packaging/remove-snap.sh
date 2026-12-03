@@ -37,6 +37,6 @@ if command -v snap >/dev/null 2>&1; then
     sudo apt-get clean
     sudo rm -rf /var/cache/snapd/ /var/lib/snapd/ /var/snap/ /snap /etc/snap >/dev/null 2>&1
     rm -rf ~/snap >/dev/null 2>&1
-
-    sudo apt-mark hold snapd >/dev/null 2>&1
 fi
+
+# The apt pin in omakub-base keeps snapd from coming back.

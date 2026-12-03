@@ -133,6 +133,10 @@ read_legacy_font() {
 step_packages() {
   local packages=()
 
+  if ! package_installed omakub-base; then
+    packages+=(omakub-base)
+  fi
+
   if ! package_installed omakub-configs; then
     packages+=(omakub-configs)
   fi
@@ -145,6 +149,78 @@ step_packages() {
     describe "Install ${packages[*]}"
     if applying; then
       omakub-pkg-add "${packages[@]}"
+    fi
+  fi
+}
+
+# Settings 1.x copied into /etc, now drop-ins of omakub-base under /usr/lib.
+# A copy goes only when it holds exactly these settings, comments aside: an
+# edited copy belongs to the admin and keeps winning over the drop-in.
+declare -A LEGACY_SYSTEM_COPIES=(
+  [/etc/systemd/system.conf.d/99-omakub-nofile.conf]=$'[Manager]\nDefaultLimitNOFILESoft=65536'
+  [/etc/systemd/user.conf.d/99-omakub-nofile.conf]=$'[Manager]\nDefaultLimitNOFILESoft=65536'
+  [/etc/systemd/system.conf.d/10-faster-shutdown.conf]=$'[Manager]\nDefaultTimeoutStopSec=5s'
+  [/etc/systemd/system/user@.service.d/faster-shutdown.conf]=$'[Service]\nTimeoutStopSec=5s'
+  [/etc/sysctl.d/90-omakub-file-watchers.conf]='fs.inotify.max_user_watches=524288'
+  [/etc/modprobe.d/hid_apple.conf]='options hid_apple fnmode=2'
+)
+
+# 1.x appended this line to /etc/sysctl.d/99-sysctl.conf, a link to /etc/sysctl.conf.
+LEGACY_SYSCTL_FILE=/etc/sysctl.d/99-sysctl.conf
+LEGACY_SYSCTL_LINE='net.ipv4.tcp_mtu_probing=1'
+
+# 1.x copied the Firefox policies here; omakub-base puts them in /etc/firefox/policies.
+LEGACY_FIREFOX_POLICIES=/usr/lib/firefox/distribution/policies.json
+
+settings_of() {
+  grep -vE '^[[:space:]]*(#|$)' "$1" | sed 's/[[:space:]]*$//'
+}
+
+legacy_system_copies() {
+  local file=""
+
+  for file in "${!LEGACY_SYSTEM_COPIES[@]}"; do
+    if [[ -f $file && $(settings_of "$file") == "${LEGACY_SYSTEM_COPIES[$file]}" ]]; then
+      echo "$file"
+    fi
+  done
+}
+
+step_system() {
+  local copies=()
+
+  mapfile -t copies < <(legacy_system_copies)
+
+  if ((${#copies[@]} > 0)); then
+    describe "Remove the 1.x copies in /etc of settings omakub-base now provides: ${copies[*]}"
+    if applying; then
+      sudo rm -f "${copies[@]}"
+      if [[ -d /run/systemd/system ]]; then
+        sudo systemctl daemon-reload
+      fi
+    fi
+  fi
+
+  if grep -qsxF "$LEGACY_SYSCTL_LINE" "$LEGACY_SYSCTL_FILE"; then
+    describe "Remove $LEGACY_SYSCTL_LINE from $LEGACY_SYSCTL_FILE: omakub-base sets it"
+    if applying; then
+      sudo sed -i --follow-symlinks "/^${LEGACY_SYSCTL_LINE//./\\.}\$/d" "$LEGACY_SYSCTL_FILE"
+    fi
+  fi
+
+  if cmp -s "$LEGACY_FIREFOX_POLICIES" "$OMAKUB_PATH/default/firefox/policies.json"; then
+    describe "Remove $LEGACY_FIREFOX_POLICIES: omakub-base sets the Firefox policies"
+    if applying; then
+      sudo rm -f "$LEGACY_FIREFOX_POLICIES"
+    fi
+  fi
+
+  if apt-mark showhold 2>/dev/null | grep -qx snapd; then
+    # On Ubuntu the apt pin of the base package keeps snapd out instead.
+    describe "Release the snapd hold left by 1.x"
+    if applying; then
+      # apt-mark cannot unhold a package the pin leaves without a candidate.
+      echo "snapd deinstall" | sudo dpkg --set-selections
     fi
   fi
 }
@@ -428,7 +504,7 @@ step_theme() {
   fi
 }
 
-STEPS=(step_packages step_environment step_state step_font step_editor step_configs step_xcompose step_docker step_launchers step_migrations step_theme)
+STEPS=(step_packages step_system step_environment step_state step_font step_editor step_configs step_xcompose step_docker step_launchers step_migrations step_theme)
 
 run_steps() {
   local step=""

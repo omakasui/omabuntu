@@ -76,6 +76,12 @@ check_packages() {
     fail "apt reports broken dependencies" "sudo apt-get -f install"
   fi
 
+  if package_installed omakub-base; then
+    pass "omakub-base is installed"
+  else
+    fail "omakub-base is not installed" "omakub pkg add omakub-base"
+  fi
+
   if package_installed omakub-configs; then
     pass "omakub-configs is installed"
   else
