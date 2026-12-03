@@ -3,7 +3,7 @@
 # omakub:summary=Sync Omabuntu theme to all Obsidian vaults.
 # omakub:hidden=true
 
-CURRENT_THEME_DIR="$HOME/.config/omakub/current/theme"
+CURRENT_THEME_DIR="$HOME/.local/state/omakub/current/theme"
 
 [[ -f $CURRENT_THEME_DIR/obsidian.css ]] || exit 0
 

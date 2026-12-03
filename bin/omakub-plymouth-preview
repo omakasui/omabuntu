@@ -2,7 +2,7 @@
 
 # omakub:summary=Preview a Plymouth boot screen with custom colors and logo
 # omakub:args=<background-hex> <text-hex> <path-to-logo.png> <output-path>
-# omakub:examples=omakub plymouth preview '#1d2021' '#ebdbb2' ~/.config/omakub/current/theme/plymouth/logo.png /tmp/plymouth-preview.png
+# omakub:examples=omakub plymouth preview '#1d2021' '#ebdbb2' ~/.local/state/omakub/current/theme/plymouth/logo.png /tmp/plymouth-preview.png
 
 # Render a Plymouth login-screen preview PNG by compositing the staged omakub
 # theme assets (recolored with the given text color) onto the background.

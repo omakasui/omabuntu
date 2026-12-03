@@ -9,8 +9,10 @@ if [[ -z $1 ]]; then
   exit 1
 fi
 
-CURRENT_THEME_PATH="$HOME/.config/omakub/current/theme"
-NEXT_THEME_PATH="$HOME/.config/omakub/current/next-theme"
+omakub-state-setup >/dev/null
+
+CURRENT_THEME_PATH="$HOME/.local/state/omakub/current/theme"
+NEXT_THEME_PATH="$HOME/.local/state/omakub/current/next-theme"
 USER_THEMES_PATH="$HOME/.config/omakub/themes"
 OMAKUB_THEMES_PATH="$OMAKUB_PATH/themes"
 
@@ -44,7 +46,7 @@ rm -rf "$CURRENT_THEME_PATH"
 mv "$NEXT_THEME_PATH" "$CURRENT_THEME_PATH"
 
 # Store theme name for reference
-echo "$THEME_NAME" > "$HOME/.config/omakub/current/theme.name"
+echo "$THEME_NAME" > "$HOME/.local/state/omakub/current/theme.name"
 
 # Change background with theme
 if [[ $OMAKUB_THEME_SKIP_BACKGROUND != "1" ]]; then

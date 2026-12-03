@@ -10,8 +10,8 @@ export MANROFFOPT="-c"
 export MANPAGER="sh -c 'col -bx | batcat -l man -p'"
 
 # Gum
-if [ -f "$HOME/.config/omakub/current/theme/gum.env" ]; then
-  source $HOME/.config/omakub/current/theme/gum.env
+if [ -f "$HOME/.local/state/omakub/current/theme/gum.env" ]; then
+  source $HOME/.local/state/omakub/current/theme/gum.env
 fi
 
 # OMAKUB_PATH, PATH, TERMINAL and XCURSOR_THEME come from environment.d and

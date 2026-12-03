@@ -12,7 +12,8 @@ fi
 BACKGROUND=${1:-'file:///usr/share/backgrounds/warty-final-ubuntu.png'}
 ZOOM_FLAG=${2:-'zoom'}
 
-CURRENT_BACKGROUND_LINK="$HOME/.config/omakub/current/background"
+CURRENT_BACKGROUND_LINK="$HOME/.local/state/omakub/current/background"
+omakub-state-setup >/dev/null
 
 # Create symlink to the new background
 ln -nsf "$BACKGROUND" "$CURRENT_BACKGROUND_LINK"

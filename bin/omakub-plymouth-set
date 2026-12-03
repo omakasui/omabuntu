@@ -2,7 +2,7 @@
 
 # omakub:summary=Set the Plymouth boot theme colors and logo
 # omakub:args=<background-hex> <text-hex> <path-to-logo.png>
-# omakub:examples=omakub plymouth set '#1d2021' '#ebdbb2' ~/.config/omakub/current/theme/plymouth/logo.png
+# omakub:examples=omakub plymouth set '#1d2021' '#ebdbb2' ~/.local/state/omakub/current/theme/plymouth/logo.png
 # omakub:requires-sudo=true
 
 # Configure the Plymouth boot theme with a custom background color, text color, and logo.

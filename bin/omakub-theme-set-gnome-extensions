@@ -4,11 +4,11 @@
 # omakub:hidden=true
 
 # Change TopHat meter color
-GNOME_TOPHAT_THEME=~/.config/omakub/current/theme/tophat.theme
+GNOME_TOPHAT_THEME=~/.local/state/omakub/current/theme/tophat.theme
 if [[ -f $GNOME_TOPHAT_THEME ]]; then
   gsettings set org.gnome.shell.extensions.tophat meter-fg-color "$(<$GNOME_TOPHAT_THEME)"
 else
-  if [[ -f ~/.config/omakub/current/theme/light.mode ]]; then
+  if [[ -f ~/.local/state/omakub/current/theme/light.mode ]]; then
     gsettings set org.gnome.shell.extensions.tophat meter-fg-color "#e92020"
   else
     gsettings set org.gnome.shell.extensions.tophat meter-fg-color "#33ccff"
@@ -16,11 +16,11 @@ else
 fi
 
 # Change Rounded Window Corners Reborn border color
-GNOME_ROUNDED_WINDOW_CORNERS_THEME=~/.config/omakub/current/theme/rounded-window-corners-reborn.theme
+GNOME_ROUNDED_WINDOW_CORNERS_THEME=~/.local/state/omakub/current/theme/rounded-window-corners-reborn.theme
 
 if [[ -f $GNOME_ROUNDED_WINDOW_CORNERS_THEME ]]; then
   rwc_color=$(<$GNOME_ROUNDED_WINDOW_CORNERS_THEME)
-elif [[ -f ~/.config/omakub/current/theme/light.mode ]]; then
+elif [[ -f ~/.local/state/omakub/current/theme/light.mode ]]; then
   rwc_color="#e92020"
 else
   rwc_color="#33ccff"
