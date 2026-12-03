@@ -15,34 +15,8 @@ if [[ -z ${OMAKUB_UPDATE_AWAKE:-} ]]; then
   exec omakub-update-stay-awake "$0" "$@"
 fi
 
-# Ask for the password once, then keep sudo's timestamp fresh until the update
-# ends, so long downloads and migrations do not prompt again halfway. sudo true
-# rather than sudo -v: -v prompts even with passwordless sudo under verifypw=all.
-authorize_update() {
-  local update_pid=$$
-
-  sudo true || return 1
-
-  # Detached from the terminal and the log: its sleep must not hold them open
-  # once the update ends.
-  (
-    sleep_pid=""
-    trap 'kill "$sleep_pid" 2>/dev/null; exit 0' TERM
-
-    while true; do
-      sleep 60 &
-      sleep_pid=$!
-      wait "$sleep_pid"
-
-      kill -0 "$update_pid" 2>/dev/null || exit 0
-      sudo -n true 2>/dev/null || exit 0
-    done
-  ) </dev/null >/dev/null 2>&1 &
-  sudo_keepalive_pid=$!
-  trap 'kill "$sudo_keepalive_pid" 2>/dev/null || true' EXIT
-}
-
-authorize_update
+# Ask for the sudo password once for the whole update.
+omakub-update-authorize $$
 
 # Capture update logs (CLICOLOR_FORCE keeps gum styled when stdout is piped through tee)
 export CLICOLOR_FORCE=1

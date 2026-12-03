@@ -1,0 +1,21 @@
+#!/bin/bash
+
+# omakub:summary=Ask for the sudo password once and keep it valid while a process runs.
+# omakub:args=<pid>
+# omakub:hidden=true
+
+# Long downloads and migrations must not stop halfway at a second password
+# prompt. sudo true rather than sudo -v: -v prompts even with passwordless sudo
+# under verifypw=all. The refresh stops within a minute of <pid> ending.
+
+update_pid="${1:?usage: omakub-update-authorize <pid>}"
+
+sudo true || exit 1
+
+# Detached from the terminal and the log: its sleep must not hold them open.
+(
+  while sleep 60; do
+    kill -0 "$update_pid" 2>/dev/null || exit 0
+    sudo -n true 2>/dev/null || exit 0
+  done
+) </dev/null >/dev/null 2>&1 &
