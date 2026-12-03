@@ -5,27 +5,52 @@
 
 set -e
 
+# One update at a time; see omakub-update-lock.
+if [[ -z ${OMAKUB_UPDATE_LOCKED:-} ]]; then
+  exec omakub-update-lock "$0" "$@"
+fi
+
+# Package work must not be cut short by a suspend.
+if [[ -z ${OMAKUB_UPDATE_AWAKE:-} ]]; then
+  exec omakub-update-stay-awake "$0" "$@"
+fi
+
+# Ask for the password once, then keep sudo's timestamp fresh until the update
+# ends, so long downloads and migrations do not prompt again halfway. sudo true
+# rather than sudo -v: -v prompts even with passwordless sudo under verifypw=all.
+authorize_update() {
+  local update_pid=$$
+
+  sudo true || return 1
+
+  # Detached from the terminal and the log: its sleep must not hold them open
+  # once the update ends.
+  (
+    sleep_pid=""
+    trap 'kill "$sleep_pid" 2>/dev/null; exit 0' TERM
+
+    while true; do
+      sleep 60 &
+      sleep_pid=$!
+      wait "$sleep_pid"
+
+      kill -0 "$update_pid" 2>/dev/null || exit 0
+      sudo -n true 2>/dev/null || exit 0
+    done
+  ) </dev/null >/dev/null 2>&1 &
+  sudo_keepalive_pid=$!
+  trap 'kill "$sudo_keepalive_pid" 2>/dev/null || true' EXIT
+}
+
+authorize_update
+
 # Capture update logs (CLICOLOR_FORCE keeps gum styled when stdout is piped through tee)
 export CLICOLOR_FORCE=1
 exec > >(tee "/tmp/omakub-update.log") 2>&1
 
-# The repair reinstalls packages for several minutes: keep the machine awake where logind
-# lets this session hold the lock. Sessions over ssh usually cannot, and run it as is.
-can_inhibit_sleep() {
-  [[ -d /run/systemd/system ]] &&
-    systemd-inhibit --no-ask-password --what=sleep:idle --who=Omabuntu --why="Check" true 2>/dev/null
-}
-
 # Finish an Ubuntu release upgrade first: until then the Omakasui sources and pipx tools are broken.
 if omakub-update-release-pending >/dev/null; then
-  repair="$OMAKUB_PATH/install/release-upgrade/finish/all.sh"
-
-  if can_inhibit_sleep; then
-    systemd-inhibit --no-ask-password --what=sleep:idle --who=Omabuntu \
-      --why="Finishing the Ubuntu release upgrade" bash "$repair"
-  else
-    bash "$repair"
-  fi
+  bash "$OMAKUB_PATH/install/release-upgrade/finish/all.sh"
 fi
 
 omakub-update-keyring

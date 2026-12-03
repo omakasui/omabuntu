@@ -6,6 +6,11 @@
 
 set -e
 
+# One update at a time; see omakub-update-lock.
+if [[ -z ${OMAKUB_UPDATE_LOCKED:-} ]]; then
+  exec omakub-update-lock "$0" "$@"
+fi
+
 # In-place upgrade paths supported by Omabuntu and the Omakasui repositories
 declare -A NEXT_RELEASE=(
   [noble]=resolute
