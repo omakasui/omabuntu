@@ -1,23 +1,43 @@
 #!/bin/bash
 
-# omakub:summary=Run a named hook from ~/.config/omakub/hooks/<name> and ~/.config/omakub/hooks/<name>.d/.
+# omakub:summary=Run a named hook: module hooks from /usr/lib/omakub/hooks/<name>.d/, then the user's from ~/.config/omakub/hooks/.
 # omakub:args=[name] [args...]
 
 set -e
 
 HOOK=$1
-HOOK_PATH="$HOME/.config/omakub/hooks/$1"
-HOOK_DIR="$HOOK_PATH.d"
 shift
 
-if [[ -f $HOOK_PATH ]]; then
-  bash "$HOOK_PATH" "$@" || echo "Hook failed: $HOOK_PATH"
-fi
+# Packages (modules such as the GNOME one) react to an event before the user does.
+SYSTEM_HOOK_DIR="${OMAKUB_SYSTEM_HOOKS_DIR:-/usr/lib/omakub/hooks}/$HOOK.d"
+USER_HOOK_PATH="$HOME/.config/omakub/hooks/$HOOK"
+USER_HOOK_DIR="$USER_HOOK_PATH.d"
 
-if [[ -d $HOOK_DIR ]]; then
-  for hook in "$HOOK_DIR"/*; do
+run_hook() {
+  local hook="$1"
+  shift
+
+  bash "$hook" "$@" || echo "Hook failed: $hook"
+}
+
+run_hook_dir() {
+  local dir="$1"
+  shift
+  local hook=""
+
+  [[ -d $dir ]] || return 0
+
+  for hook in "$dir"/*; do
     [[ -f $hook ]] || continue
     [[ $hook == *.sample ]] && continue
-    bash "$hook" "$@" || echo "Hook failed: $hook"
+    run_hook "$hook" "$@"
   done
+}
+
+run_hook_dir "$SYSTEM_HOOK_DIR" "$@"
+
+if [[ -f $USER_HOOK_PATH ]]; then
+  run_hook "$USER_HOOK_PATH" "$@"
 fi
+
+run_hook_dir "$USER_HOOK_DIR" "$@"
