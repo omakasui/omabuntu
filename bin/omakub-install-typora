@@ -5,12 +5,7 @@
 
 echo "Installing Typora..."
 
-if [[ ! -f /etc/apt/sources.list.d/typora.list ]]; then
-  [[ -f /etc/apt/keyrings/typora.gpg ]] && sudo rm /etc/apt/keyrings/typora.gpg
-  sudo mkdir -p /etc/apt/keyrings
-  curl -fsSL https://downloads.typora.io/typora.gpg | sudo tee /etc/apt/keyrings/typora.gpg > /dev/null
-  echo "deb [signed-by=/etc/apt/keyrings/typora.gpg] https://downloads.typora.io/linux ./" | sudo tee /etc/apt/sources.list.d/typora.list
-fi
+omakub-apt-source-add typora || exit 1
 
 sudo apt-get update
 omakub-pkg-add typora

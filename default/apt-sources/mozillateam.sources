@@ -1,0 +1,8 @@
+# Firefox from the Mozilla team PPA, in place of the snap
+# Key-URL: https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x738BEB9321D1AAEC13EA9391AEBDF4819BE21867
+# Key-Fingerprints: 738BEB9321D1AAEC13EA9391AEBDF4819BE21867
+# Replaces: /etc/apt/sources.list.d/mozillateam-ubuntu-ppa-*.sources /etc/apt/sources.list.d/mozillateam-ubuntu-ppa-*.list /etc/apt/trusted.gpg.d/mozillateam-ubuntu-ppa.gpg /etc/apt/preferences.d/mozilla
+Types: deb
+URIs: https://ppa.launchpadcontent.net/mozillateam/ppa/ubuntu
+Suites: {codename}
+Components: main

@@ -225,6 +225,48 @@ step_system() {
   fi
 }
 
+# Sources whose 1.x files are still there: one-line .list files, keys in
+# /usr/share/keyrings or trusted.gpg.d, PPAs from add-apt-repository.
+legacy_apt_sources() {
+  local definition=""
+  local name=""
+  local patterns=()
+  local pattern=""
+  local file=""
+
+  for definition in "$OMAKUB_PATH"/default/apt-sources/*.sources; do
+    name=$(basename "$definition" .sources)
+    read -ra patterns <<<"$(sed -n 's/^# Replaces: //p' "$definition")"
+
+    for pattern in "${patterns[@]}"; do
+      for file in $pattern; do
+        if [[ -e $file && $file != "/etc/apt/sources.list.d/$name.sources" ]]; then
+          echo "$name"
+          continue 3
+        fi
+      done
+    done
+  done
+}
+
+step_apt_sources() {
+  local names=()
+  local name=""
+
+  mapfile -t names < <(legacy_apt_sources)
+  ((${#names[@]} > 0)) || return 0
+
+  describe "Rewrite the apt sources of ${names[*]} in deb822, with checked keys in /etc/apt/keyrings"
+  if applying; then
+    # A vendor that cannot be reached keeps its 1.x files: the next run retries.
+    for name in "${names[@]}"; do
+      if ! omakub-apt-source-add "$name"; then
+        echo -e "\e[33mKept the 1.x apt source of $name: its key could not be checked.\e[0m"
+      fi
+    done
+  fi
+}
+
 step_environment() {
   if cmp -s "$HOME/.config/environment.d/10-omakub.conf" "$OMAKUB_PATH/default/environment.d/10-omakub.conf" &&
     cmp -s /etc/profile.d/omakub.sh "$OMAKUB_PATH/default/profile.d/omakub.sh"; then
@@ -504,7 +546,7 @@ step_theme() {
   fi
 }
 
-STEPS=(step_packages step_system step_environment step_state step_font step_editor step_configs step_xcompose step_docker step_launchers step_migrations step_theme)
+STEPS=(step_packages step_system step_apt_sources step_environment step_state step_font step_editor step_configs step_xcompose step_docker step_launchers step_migrations step_theme)
 
 run_steps() {
   local step=""

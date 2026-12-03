@@ -1,0 +1,7 @@
+# Typora
+# Key-URL: https://downloads.typora.io/typora.gpg
+# Key-Fingerprints: 4AC441BE68B4ADAB7439FBF9BA300B7755AFCFAE
+# Replaces: /etc/apt/sources.list.d/typora.list
+Types: deb
+URIs: https://downloads.typora.io/linux
+Suites: ./

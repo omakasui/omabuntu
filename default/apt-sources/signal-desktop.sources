@@ -1,0 +1,9 @@
+# Signal
+# Key-URL: https://updates.signal.org/desktop/apt/keys.asc
+# Key-Fingerprints: DBA36B5181D0C816F630E889D980A17457F6FB06
+# Replaces: /usr/share/keyrings/signal-desktop-keyring.gpg
+Types: deb
+URIs: https://updates.signal.org/desktop/apt
+Suites: xenial
+Components: main
+Architectures: amd64

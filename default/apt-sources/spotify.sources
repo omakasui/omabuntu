@@ -1,0 +1,8 @@
+# Spotify
+# Key-URL: https://download.spotify.com/debian/pubkey_5384CE82BA52C83A.gpg
+# Key-Fingerprints: E1096BCBFF6D418796DE78515384CE82BA52C83A
+# Replaces: /etc/apt/sources.list.d/spotify.list /etc/apt/trusted.gpg.d/spotify.gpg
+Types: deb
+URIs: https://repository.spotify.com
+Suites: stable
+Components: non-free

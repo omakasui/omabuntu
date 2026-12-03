@@ -5,13 +5,7 @@
 
 echo "Installing Tailscale..."
 
-CODENAME=$(. /etc/os-release; echo "$VERSION_CODENAME")
-
-if [[ ! -f /etc/apt/sources.list.d/tailscale.list ]]; then
-  [[ -f /etc/apt/trusted.gpg.d/tailscale.gpg ]] && sudo rm /usr/share/keyrings/tailscale-archive-keyring.gpg
-  curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/$CODENAME.noarmor.gpg | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null
-  curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/$CODENAME.tailscale-keyring.list | sudo tee /etc/apt/sources.list.d/tailscale.list >/dev/null
-fi
+omakub-apt-source-add tailscale || exit 1
 
 sudo apt-get update
 omakub-pkg-add tailscale

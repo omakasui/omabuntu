@@ -1,0 +1,8 @@
+# Tailscale
+# Key-URL: https://pkgs.tailscale.com/stable/ubuntu/{codename}.noarmor.gpg
+# Key-Fingerprints: 2596A99EAAB33821893C0A79458CA832957F5868
+# Replaces: /etc/apt/sources.list.d/tailscale.list /usr/share/keyrings/tailscale-archive-keyring.gpg
+Types: deb
+URIs: https://pkgs.tailscale.com/stable/ubuntu
+Suites: {codename}
+Components: main
