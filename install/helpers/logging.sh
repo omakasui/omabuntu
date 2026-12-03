@@ -53,7 +53,7 @@ run_logged() {
   unset CURRENT_SCRIPT
 }
 
-# Run a script only on the given Ubuntu codename (e.g. noble, resolute).
+# Run a script only on the given distro codename (e.g. noble, resolute, trixie).
 run_logged_on() {
   local codename="$1"
   shift
