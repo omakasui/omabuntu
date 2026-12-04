@@ -190,7 +190,11 @@ check_login() {
 
   section "Login screen"
 
-  if grep -qsx "system-db:gdm" /etc/dconf/profile/gdm; then
+  # The greeter's dconf profile is named after the GDM user (see omakub-gdm-profile).
+  local gdm_user=""
+  gdm_user=$(getent passwd gdm Debian-gdm | head -1 | cut -d: -f1)
+
+  if grep -qsx "system-db:gdm" "/etc/dconf/profile/$gdm_user"; then
     pass "the GDM greeter reads the Omabuntu settings"
   else
     fail "the GDM dconf profile skips the gdm system database: the login screen shows the distro defaults" "omakub-gdm-profile && sudo dconf update"
