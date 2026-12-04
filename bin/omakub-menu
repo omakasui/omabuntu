@@ -411,10 +411,10 @@ show_install_style_menu() {
 
 show_install_font_menu() {
   case $(menu "Install" "  Cascadia Mono\n  JetBrains Mono\n  iA Fonts\n  Microsoft Core Fonts" "--width 350") in
-  *Cascadia*) install_font "Cascadia Mono" "cascadia-mono" "Cascadia Mono Nerd Font" ;;
+  *Cascadia*) install_font "Cascadia Mono" "cascadia-mono" "CaskaydiaMono Nerd Font" ;;
   *JetBrains*) install_font "JetBrains Mono" "jetbrains-mono" "JetBrains Mono" ;;
-  *iA*) install_font "iA Fonts" "iafonts" "iA Fonts Nerd Font" ;;
-  *Microsoft*) install_font "Microsoft Core Fonts" "mscore" "Microsoft Core Fonts" ;;
+  *iA*) install_font "iA Fonts" "iafonts" "iA Writer Mono S" ;;
+  *Microsoft*) present_terminal "echo 'Installing Microsoft Core Fonts...'; omakub-install-font mscore" ;;
   *) show_install_menu ;;
   esac
 }
