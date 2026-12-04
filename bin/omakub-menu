@@ -627,8 +627,9 @@ show_update_menu() {
 }
 
 show_update_channel_menu() {
-  case $(menu "Update channel" "🟢 Stable\n🔴 Dev") in
+  case $(menu "Update channel" "🟢 Stable\n🟡 RC\n🔴 Dev") in
   *Stable*) present_terminal "omakub-channel-set stable" ;;
+  *RC*) present_terminal "omakub-channel-set rc" ;;
   *Dev*) present_terminal "omakub-channel-set dev" ;;
   *) show_update_menu ;;
   esac

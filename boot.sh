@@ -38,11 +38,12 @@ cd ~/.local/share/omakub
 git fetch origin "${OMAKUB_REF}" && git checkout "${OMAKUB_REF}"
 cd -
 
-# Set channel based on branch (dev branch uses dev channel, everything else uses stable).
-# OMAKUB_CHANNEL set by the caller wins, e.g. to test another branch against dev packages.
+# Set channel based on branch: dev and the release candidate (rc) use the dev
+# packages, everything else uses stable. OMAKUB_CHANNEL set by the caller wins,
+# e.g. to test another branch against dev packages.
 if [[ -n ${OMAKUB_CHANNEL:-} ]]; then
   export OMAKUB_CHANNEL
-elif [[ $OMAKUB_REF == "dev" ]]; then
+elif [[ $OMAKUB_REF == "dev" || $OMAKUB_REF == "rc" ]]; then
   export OMAKUB_CHANNEL=dev
 else
   export OMAKUB_CHANNEL=stable

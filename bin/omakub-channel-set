@@ -1,18 +1,40 @@
 #!/bin/bash
 
-# omakub:summary=Set the Omabuntu channel, which dictates what git branch and package repository is used.
-# omakub:args=<stable|dev>
+# omakub:summary=Set the Omabuntu channel, which dictates what git branch and package repository is used, then update from it.
+# omakub:args=<stable|rc|dev>
 # omakub:requires-sudo=true
 
+set -e
+
 if (($# == 0)); then
-  echo "Usage: omakub-channel-set [stable|dev]"
+  echo "Usage: omakub-channel-set [stable|rc|dev]"
   exit 1
 else
   channel="$1"
 fi
 
+# The release candidate uses the dev packages: the release promotes them to stable.
 case "$channel" in
-"stable") omakub-branch-set "main" && omakub-refresh-apt "stable" ;;
-"dev") omakub-branch-set "dev" && omakub-refresh-apt "dev" ;;
-*) echo "Unknown channel: $channel"; exit 1; ;;
+  stable)
+    branch=main
+    packages=stable
+    ;;
+  rc)
+    branch=rc
+    packages=dev
+    ;;
+  dev)
+    branch=dev
+    packages=dev
+    ;;
+  *)
+    echo "Unknown channel: $channel"
+    exit 1
+    ;;
 esac
+
+omakub-branch-set "$branch"
+omakub-refresh-apt "$packages"
+
+# The new branch may hold migrations or a new layout: apply them right away.
+omakub-update -y
