@@ -5,9 +5,11 @@
 
 set -e
 
-# Capture update logs (CLICOLOR_FORCE keeps gum styled when stdout is piped through tee)
-export CLICOLOR_FORCE=1
-exec > >(tee "/tmp/omakub-update.log") 2>&1
+# The update runs in a pseudo-terminal recorded to the log: gum still sees a
+# terminal and draws its prompts, and the log gets everything shown.
+if [[ -z ${OMAKUB_UPDATE_LOGGED:-} ]]; then
+  exec env OMAKUB_UPDATE_LOGGED=1 script -qefc "$(printf '%q ' "$0" "$@")" /tmp/omakub-update.log
+fi
 
 # The repair reinstalls packages for several minutes: keep the machine awake where logind
 # lets this session hold the lock. Sessions over ssh usually cannot, and run it as is.
