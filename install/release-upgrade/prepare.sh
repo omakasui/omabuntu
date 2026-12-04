@@ -45,7 +45,7 @@ cat >"$HOME/.config/autostart/omakub-release-upgrade.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
 Name=Finish Omabuntu release upgrade
-Exec=bash -c "omakub-update-release-pending >/dev/null && omakub-launch-terminal-with-presentation 'omakub-update -y'"
+Exec=omakub-update-release-resume
 NoDisplay=true
 X-GNOME-Autostart-enabled=true
 EOF

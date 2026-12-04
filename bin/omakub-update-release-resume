@@ -1,0 +1,42 @@
+#!/bin/bash
+
+# omakub:summary=Open the terminal that finishes an Ubuntu release upgrade, after Ubuntu's welcome window.
+# omakub:hidden=true
+
+# At the first login on a new release Ubuntu shows its welcome window
+# (gnome-initial-setup-upgrade-login.service) until the user closes it. Opened
+# at the same time, the finishing terminal ends up hidden under it, so it waits
+# for the window first. The window runs only for a home that went through the
+# initial setup and has no upgrade-<version>-done stamp yet.
+
+omakub-update-release-pending >/dev/null || exit 0
+
+welcome_unit=gnome-initial-setup-upgrade-login.service
+setup_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
+version=$(. /etc/os-release && echo "$VERSION_ID")
+
+welcome_state() {
+  systemctl --user show -P ActiveState "$welcome_unit" 2>/dev/null
+}
+
+welcome_expected() {
+  [[ -f /usr/lib/systemd/user/$welcome_unit ]] &&
+    [[ -f $setup_dir/gnome-initial-setup-done ]] &&
+    [[ ! -f $setup_dir/gnome-initial-setup/upgrade-$version-done ]]
+}
+
+if welcome_expected; then
+  # The window starts with the session, maybe after this: give it a minute.
+  for _ in $(seq 30); do
+    if [[ $(welcome_state) == activating ]]; then
+      break
+    fi
+    sleep 2
+  done
+
+  while [[ $(welcome_state) == activating ]]; do
+    sleep 2
+  done
+fi
+
+exec omakub-launch-terminal-with-presentation 'omakub-update -y'
