@@ -3,4 +3,4 @@ mkdir -p ~/.claude/skills
 if [[ -L ~/.claude/skills/omakub-ai ]]; then
     rm ~/.claude/skills/omakub-ai
 fi
-ln -s $OMAKUB_PATH/default/omakub-ai-skill ~/.claude/skills/omakub-ai
+ln -s $OMAKUB_PATH/default/omakub-skill ~/.claude/skills/omakub-ai
