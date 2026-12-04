@@ -1,10 +1,12 @@
-# OMAKUB_PATH, PATH, TERMINAL and XCURSOR_THEME come from environment.d and
-# /etc/profile.d. This fallback covers shells opened before the next login.
+# OMAKUB_PATH and PATH come from environment.d and /etc/profile.d. A session
+# started before they existed, as when a 1.x install updates to 2.0, lacks the
+# command folders until the next login: the same script adds what is missing
+# and changes nothing otherwise.
 if [[ -z ${OMAKUB_PATH:-} ]]; then
-  source "$HOME/.local/share/omakub/default/profile.d/omakub.sh"
   export TERMINAL=xdg-terminal-exec
   export XCURSOR_THEME="Yaru"
 fi
+source "$HOME/.local/share/omakub/default/profile.d/omakub.sh"
 
 # Variables set with omakub-env-set reach the session at the next login;
 # new shells read them right away.
