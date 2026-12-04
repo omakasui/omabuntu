@@ -59,7 +59,7 @@ This directory contains Omabuntu's source files managed by git. Any changes will
 - Understand how omakub commands work: `cat $(which omakub-theme-set)`
 - See default configs before customizing: `cat ~/.local/share/omakub/config/alacritty/alacritty.toml`
 - Check stock theme files to copy for customization
-- Browse available applications: `ls ~/.local/share/omakub/applications/install/`
+- Browse available installers: `ls ~/.local/share/omakub/bin/omakub-install-*`
 
 **Always use these safe locations instead:**
 
@@ -307,7 +307,7 @@ Default font: **CaskaydiaMono Nerd Font**
 omakub-pkg-add <package-name> # Install via apt
 omakub-install-terminal <name> # Install and set default terminal
 
-# Available applications (in ~/.local/share/omakub/applications/install/):
+# Available installers (omakub-install-* in ~/.local/share/omakub/bin):
 # - Browsers: brave, chromium, firefox, zen
 # - Dev tools: docker, neovim, visual-studio-code, cursor, zed, github-cli
 # - Terminals: alacritty, kitty
