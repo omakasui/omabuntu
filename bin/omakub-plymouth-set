@@ -34,6 +34,13 @@ if [[ ! -f $logo_path ]]; then
   exit 1
 fi
 
+# Omabuntu leaves Plymouth alone on LVM, where it may break encrypted boot:
+# keep only the login screen in sync.
+if [[ -f /etc/fstab ]] && grep -Pq '/dev/(mapper/|disk/by-id/dm)' /etc/fstab; then
+  echo "LVM detected: the boot screen stays as it is, only the login screen changes."
+  exec omakub-gdm-set "#$bg_hex" "$logo_path"
+fi
+
 bg_r=$(awk -v n=$((16#${bg_hex:0:2})) 'BEGIN{printf "%.3f", n/255}')
 bg_g=$(awk -v n=$((16#${bg_hex:2:2})) 'BEGIN{printf "%.3f", n/255}')
 bg_b=$(awk -v n=$((16#${bg_hex:4:2})) 'BEGIN{printf "%.3f", n/255}')

@@ -102,7 +102,7 @@ omakub-gnome-keybinding-add 'Editor' 'omakub-launch-editor' '<Super><Shift>n'
 
 # Set webapps hotkeys
 omakub-gnome-keybinding-add 'ChatGPT' 'omakub-launch-webapp "https://chatgpt.com" "ChatGPT"' '<Super><Shift>a'
-omakub-gnome-keybinding-add 'WhatsApp' 'omakub-launch-webapp "WhatsApp" "https://web.whatsapp.com/" "WhatsApp"' '<Super><Shift><Alt>g'
+omakub-gnome-keybinding-add 'WhatsApp' 'omakub-launch-webapp "https://web.whatsapp.com/" "WhatsApp"' '<Super><Shift><Alt>g'
 omakub-gnome-keybinding-add 'YouTube' 'omakub-launch-webapp "https://youtube.com/" "YouTube"' '<Super><Shift>y'
 omakub-gnome-keybinding-add 'GitHub' 'omakub-launch-webapp "https://github.com/" "GitHub"' '<Super><Shift>h'
 

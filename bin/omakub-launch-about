@@ -2,4 +2,12 @@
 
 # omakub:summary=Launch the fastfetch TUI that gives information about the current system.
 
-omakub-launch-tui bash -c 'fastfetch; read -n 1 -s'
+# A custom logo from omakub-branding-about replaces the distribution logo.
+about_logo="$HOME/.config/omakub/branding/about.txt"
+fastfetch_command="fastfetch"
+
+if [[ -s $about_logo ]]; then
+  fastfetch_command="fastfetch --logo-type file --logo '$about_logo'"
+fi
+
+omakub-launch-tui bash -c "$fastfetch_command; read -n 1 -s"
