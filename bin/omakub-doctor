@@ -185,11 +185,29 @@ check_docker() {
   fi
 }
 
+check_login() {
+  [[ -f /etc/dconf/db/gdm.d/96-omakub-theme ]] || return 0
+
+  section "Login screen"
+
+  if grep -qsx "system-db:gdm" /etc/dconf/profile/gdm; then
+    pass "the GDM greeter reads the Omabuntu settings"
+  else
+    fail "the GDM dconf profile skips the gdm system database: the login screen shows the distro defaults" "omakub-gdm-profile && sudo dconf update"
+  fi
+
+  if grep -qs "/usr/share/pixmaps/omakub/" /etc/gdm3/greeter.dconf-defaults; then
+    warn "/etc/gdm3/greeter.dconf-defaults still holds the 1.x copy, which stops gdm3 upgrades with a question" \
+      "sudo cp /usr/share/gdm/greeter.dconf-defaults /etc/gdm3/greeter.dconf-defaults"
+  fi
+}
+
 check_packages
 check_environment
 check_state
 check_configs
 check_docker
+check_login
 
 echo
 if ((failures > 0)); then

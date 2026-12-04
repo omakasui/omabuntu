@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# omakub:summary=Let the GDM greeter read the Omabuntu login settings from the gdm dconf system database.
+# omakub:requires-sudo=true
+# omakub:hidden=true
+
+# gdm3's profile in /usr/share/dconf/profile/gdm reads no system database, so
+# /etc/dconf/db/gdm.d is ignored until a profile in /etc, which wins over it,
+# adds system-db:gdm. The copy keeps gdm3's file-db path for each suite.
+
+set -e
+
+profile=/etc/dconf/profile/gdm
+vendor_profile=/usr/share/dconf/profile/gdm
+
+if [[ ! -f $profile ]]; then
+  if [[ ! -f $vendor_profile ]]; then
+    echo "No GDM dconf profile in $vendor_profile: is gdm3 installed?" >&2
+    exit 1
+  fi
+
+  sudo install -D -m 644 "$vendor_profile" "$profile"
+fi
+
+if ! grep -qx "system-db:gdm" "$profile"; then
+  sudo sed -i '/^user-db:user$/a system-db:gdm' "$profile"
+fi

@@ -225,6 +225,33 @@ step_system() {
   fi
 }
 
+# 1.x copied the login screen settings over /etc/gdm3/greeter.dconf-defaults,
+# which gdm3 manages with ucf: upgrades of gdm3 stop on it with a question.
+# gdm3's own file goes back; the settings live in the gdm system database.
+step_gdm() {
+  local greeter=/etc/gdm3/greeter.dconf-defaults
+  local original=/usr/share/gdm/greeter.dconf-defaults
+
+  if [[ ! -f $original ]] || ! grep -qs "/usr/share/pixmaps/omakub/" "$greeter"; then
+    return 0
+  fi
+
+  describe "Restore gdm3's $greeter and keep the Omabuntu login screen in the gdm dconf database"
+  if applying; then
+    mkdir -p "$STATE_DIR/backups"
+    cp "$greeter" "$STATE_DIR/backups/greeter.dconf-defaults"
+
+    # Installs that wrote only the gdm3 file get the system database now.
+    if [[ ! -f /etc/dconf/db/gdm.d/96-omakub-theme ]]; then
+      omakub-refresh-gdm
+    fi
+
+    sudo cp "$original" "$greeter"
+    omakub-gdm-profile
+    sudo dconf update
+  fi
+}
+
 # Sources whose 1.x files are still there: one-line .list files, keys in
 # /usr/share/keyrings or trusted.gpg.d, PPAs from add-apt-repository.
 legacy_apt_sources() {
@@ -627,7 +654,7 @@ step_theme() {
   fi
 }
 
-STEPS=(step_packages step_system step_apt_sources step_environment step_state step_font step_editor step_configs step_xcompose step_docker step_launcher_icons step_launchers step_launcher_copies step_migrations step_theme)
+STEPS=(step_packages step_system step_gdm step_apt_sources step_environment step_state step_font step_editor step_configs step_xcompose step_docker step_launcher_icons step_launchers step_launcher_copies step_migrations step_theme)
 
 run_steps() {
   local step=""
