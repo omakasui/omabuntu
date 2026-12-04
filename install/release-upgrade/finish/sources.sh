@@ -64,6 +64,6 @@ for source_file in "$sources_dir"/*.sources "$sources_dir"/*.list; do
 done
 
 # A third-party repository without packages for the new release should not stop the repair.
-if ! sudo apt-get update; then
+if ! omakub-apt update; then
   echo -e "\e[33mSome repositories failed to update: check $sources_dir for releases they do not provide yet.\e[0m"
 fi

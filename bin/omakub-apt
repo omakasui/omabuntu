@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# omakub:summary=Run apt-get as root, waiting for the package lock when another tool holds it.
+# omakub:args=<apt-get arguments...>
+# omakub:requires-sudo=true
+# omakub:hidden=true
+
+# unattended-upgrades and GNOME Software hold the dpkg lock for minutes after a
+# boot. apt-get waits for it up to ten minutes, saying which process holds it,
+# instead of failing at once. Only our own apt calls wait: no system setting.
+#
+# An upgrade of systemd re-executes the user managers mid-transaction, which can
+# kill an apt-get running in the session's scope. A system scope keeps it out of
+# the user manager's reach.
+scope=()
+if [[ -d /run/systemd/system && ! -L /run/systemd/system ]]; then
+  scope=(systemd-run --scope --quiet --collect)
+fi
+
+exec sudo "${scope[@]}" apt-get -o DPkg::Lock::Timeout=600 "$@"

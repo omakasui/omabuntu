@@ -13,7 +13,7 @@ fi
 
 install_php() {
   echo -e "Installing PHP...\n"
-  sudo apt-get -y install php composer --no-install-recommends
+  omakub-apt -y install php composer --no-install-recommends
 
   # Install commonly used PHP extensions if available
   local extensions_to_install=(
@@ -41,7 +41,7 @@ install_php() {
   done
 
   if [[ ${#available_extensions[@]} -gt 0 ]]; then
-    sudo apt-get install -y --no-install-recommends "${available_extensions[@]}"
+    omakub-apt install -y --no-install-recommends "${available_extensions[@]}"
   fi
 }
 

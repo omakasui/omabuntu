@@ -7,7 +7,7 @@ echo "Installing Tailscale..."
 
 omakub-apt-source-add tailscale || exit 1
 
-sudo apt-get update
+omakub-apt update
 omakub-pkg-add tailscale
 
 echo -e "\nStarting Tailscale..."

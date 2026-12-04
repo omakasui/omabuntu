@@ -6,5 +6,5 @@ echo "Installing Signal..."
 
 omakub-apt-source-add signal-desktop || exit 1
 
-sudo apt-get update
+omakub-apt update
 omakub-pkg-add signal-desktop

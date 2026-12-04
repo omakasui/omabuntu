@@ -7,5 +7,5 @@ echo "Installing Brave browser..."
 
 omakub-apt-source-add brave-browser || exit 1
 
-sudo apt-get update
+omakub-apt update
 omakub-pkg-add brave-browser

@@ -15,8 +15,11 @@ ascii_art='
 clear
 echo -e "\n$ascii_art\n"
 
-sudo apt-get update >/dev/null
-sudo apt-get install -y git >/dev/null
+# Right after a boot unattended-upgrades can hold the package lock for minutes:
+# apt waits for it, silently with its output hidden.
+echo "Installing git: this waits if the system is still installing updates..."
+sudo apt-get -o DPkg::Lock::Timeout=600 update >/dev/null
+sudo apt-get -o DPkg::Lock::Timeout=600 install -y git >/dev/null
 
 # Use custom repo if specified, otherwise use default
 OMAKUB_REPO="${OMAKUB_REPO:-omakasui/omabuntu}"

@@ -6,14 +6,14 @@
 set -e
 
 echo -e "\e[32m\nUpdate system packages\e[0m"
-sudo apt-get update
-sudo apt-get -y upgrade
-sudo apt-get -y dist-upgrade
+omakub-apt update
+omakub-apt -y upgrade
+omakub-apt -y dist-upgrade
 
 # Remove unnecessary packages
-if (( $(sudo apt-get -s autoremove 2>/dev/null | grep 'The following packages will be REMOVED:' | wc -l) > 0 )); then
+if (( $(omakub-apt -s autoremove 2>/dev/null | grep 'The following packages will be REMOVED:' | wc -l) > 0 )); then
   echo -e "\e[32m\nRemoving unnecessary packages\e[0m"
-  sudo apt-get -y autoremove
+  omakub-apt -y autoremove
 fi
 
 # If Flatpak is installed, update Flatpak packages

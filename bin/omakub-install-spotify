@@ -6,7 +6,7 @@ echo "Installing Spotify..."
 
 omakub-apt-source-add spotify || exit 1
 
-sudo apt-get update
+omakub-apt update
 omakub-pkg-add spotify-client
 
 # Create a desktop entry if it doesn't exist

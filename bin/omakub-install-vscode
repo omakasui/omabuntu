@@ -7,7 +7,7 @@ echo "Installing Visual Studio Code..."
 
 omakub-apt-source-add vscode || exit 1
 
-sudo apt-get update
+omakub-apt update
 omakub-pkg-add code
 
 mkdir -p ~/.config/Code/User

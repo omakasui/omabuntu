@@ -1,6 +1,6 @@
 omakub-apt-source-add docker || exit 1
 
-sudo apt-get update
+omakub-apt update
 
 # Remove any conflicting packages that may interfere with Docker installation
 omakub-pkg-drop docker.io docker-compose docker-doc docker-buildx podman-docker containerd runc
