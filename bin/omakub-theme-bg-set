@@ -1,16 +1,25 @@
 #!/bin/bash
 
 # omakub:summary=Set the current background image.
-# omakub:args=<path-to-image> [zoom|center|stretch|fill|fit|spanned]
+# omakub:args=<path-to-image> [zoom|centered|scaled|stretched|wallpaper|spanned|none]
 # omakub:examples=omakub theme bg set ~/Pictures/background.png
 
 if [[ -z $1 ]]; then
-  echo "Usage: omakub-theme-bg-set <path-to-image> [zoom|center|stretch|fill|fit|spanned]" >&2
+  echo "Usage: omakub-theme-bg-set <path-to-image> [zoom|centered|scaled|stretched|wallpaper|spanned|none]" >&2
   exit 1
 fi
 
 BACKGROUND=${1:-'file:///usr/share/backgrounds/warty-final-ubuntu.png'}
 ZOOM_FLAG=${2:-'zoom'}
+
+# The values GNOME accepts for org.gnome.desktop.background picture-options.
+case $ZOOM_FLAG in
+zoom | centered | scaled | stretched | wallpaper | spanned | none) ;;
+*)
+  echo "Unknown picture option: $ZOOM_FLAG" >&2
+  exit 1
+  ;;
+esac
 
 CURRENT_BACKGROUND_LINK="$HOME/.config/omakub/current/background"
 
