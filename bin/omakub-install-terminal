@@ -29,18 +29,14 @@ if omakub-pkg-add "$package"; then
   # TERMINAL stays xdg-terminal-exec: xdg-terminals.list below picks the terminal.
   echo "Setting $package as new default terminal..."
 
-  # Copy custom desktop entry for alacritty with X-TerminalArg* keys
+  # Alacritty's entry with the X-TerminalArg* keys comes from omakub-configs,
+  # which also shows it in the app grid.
   if [[ $package == "alacritty" ]]; then
-    desktop_path="$OMAKUB_PATH/applications/Alacritty.desktop"
-
-    mkdir -p ~/.local/share/applications
-    cp "$desktop_path" ~/.local/share/applications/
+    desktop_path="/usr/share/omakub-configs/xdg/data/applications/Alacritty.desktop"
   fi
 
-  # Copy custom desktop entries with proper X-TerminalArg* keys
-  mkdir -p ~/.local/share/xdg-terminals ~/.local/share/applications
+  mkdir -p ~/.local/share/xdg-terminals
   cp "$desktop_path" "$HOME/.local/share/xdg-terminals/$desktop_id"
-  cp "$desktop_path" "$HOME/.local/share/applications/$desktop_id"
 
   # Delete existing config file if it exists
   rm -f ~/.config/xdg-terminals.list

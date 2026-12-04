@@ -581,6 +581,30 @@ step_launchers() {
   fi
 }
 
+# Unchanged 1.x copies of launchers hide the ones of omakub-configs; edited ones stay.
+step_launcher_copies() {
+  local launcher=""
+  local file=""
+  local copies=()
+
+  for launcher in "${UPGRADE_LAUNCHERS[@]}"; do
+    file="$HOME/.local/share/applications/${launcher##*/}"
+    if [[ -f $file ]] && is_historic_default "launcher:${launcher##*/}" "$file"; then
+      copies+=("$file")
+    fi
+  done
+
+  if ((${#copies[@]} == 0)); then
+    return 0
+  fi
+
+  describe "Remove ${#copies[@]} unchanged 1.x launchers from ~/.local/share/applications: omakub-configs provides them"
+  if applying; then
+    rm -f -- "${copies[@]}"
+    update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
+  fi
+}
+
 # 1.x migrations are superseded by this command; 2.x ones start after it.
 step_migrations() {
   local file=""
@@ -603,7 +627,7 @@ step_theme() {
   fi
 }
 
-STEPS=(step_packages step_system step_apt_sources step_environment step_state step_font step_editor step_configs step_xcompose step_docker step_launcher_icons step_launchers step_migrations step_theme)
+STEPS=(step_packages step_system step_apt_sources step_environment step_state step_font step_editor step_configs step_xcompose step_docker step_launcher_icons step_launchers step_launcher_copies step_migrations step_theme)
 
 run_steps() {
   local step=""

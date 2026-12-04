@@ -1,16 +1,9 @@
 #!/bin/bash
 
-# omakub:summary=Ensure all default .desktop, web apps, TUIs, and npm wrappers are installed.
+# omakub:summary=Ensure the web apps, TUIs, and npm wrappers are installed.
 
-# Copy and sync icon files
-mkdir -p ~/.local/share/icons/hicolor/48x48/apps/
-cp ~/.local/share/omakub/applications/icons/*.png ~/.local/share/icons/hicolor/48x48/apps/
-gtk-update-icon-cache ~/.local/share/icons/hicolor &>/dev/null
-
-# Copy .desktop declarations
+# The default and hidden launchers come from the XDG layer of omakub-configs.
 mkdir -p ~/.local/share/applications
-cp ~/.local/share/omakub/applications/*.desktop ~/.local/share/applications/
-cp ~/.local/share/omakub/applications/hidden/*.desktop ~/.local/share/applications/
 
 # Refresh the webapps, TUIs, and npm wrappers
 bash $OMAKUB_PATH/install/packaging/icons.sh

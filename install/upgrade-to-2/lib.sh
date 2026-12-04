@@ -45,6 +45,29 @@ declare -A UPGRADE_TARGET=(
 
 UPGRADE_APPS=(bash alacritty kitty ghostty tmux git btop imv starship opencode fastfetch environment terminals)
 
+# Launchers 1.x copied to ~/.local/share/applications, paths in the checkout's
+# history. omakub-configs ships them in its XDG layer, which a home copy hides.
+# shellcheck disable=SC2034
+UPGRADE_LAUNCHERS=(
+  applications/Alacritty.desktop
+  applications/imv.desktop
+  applications/mpv.desktop
+  applications/nvim.desktop
+  applications/typora.desktop
+  applications/hidden/btop.desktop
+  applications/hidden/display-im6.q16.desktop
+  applications/hidden/display-im7.q16.desktop
+  applications/hidden/htop.desktop
+  applications/hidden/libreoffice-base.desktop
+  applications/hidden/libreoffice-draw.desktop
+  applications/hidden/libreoffice-math.desktop
+  applications/hidden/libreoffice-startcenter.desktop
+  applications/hidden/libreoffice-xsltfilter.desktop
+  applications/hidden/org.flameshot.Flameshot.desktop
+  applications/hidden/org.gnome.SystemMonitor.desktop
+  applications/hidden/vim.desktop
+)
+
 # Reads a config on stdin, prints it without the parts 1.x commands changed,
 # trailing spaces and the trailing blank lines. Font lines are replaced as
 # greedily as 1.x font-set did, which also dropped the style of alacritty fonts.
