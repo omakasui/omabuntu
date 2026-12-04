@@ -127,3 +127,15 @@ if omakub-cmd-missing myapp; then
   exit 0
 fi
 ```
+
+# Releases
+
+A release is the checkout on `main` (the stable channel) plus the packages it needs from `core.omakasui.org`. Packages reach the dev channel first, and the release completes only if their promotion to stable succeeds:
+
+1. On `dev`: bump `version` and test the install and the update on the dev channel (`OMAKUB_CHANNEL=dev`).
+2. Check what the promotion takes: `make list-dev` in `omakasui/apt-omakasui`. Packages not ready go in the `exclude` input.
+3. Promote: `gh workflow run promote.yml -R omakasui/apt-omakasui -f action=promote-all -f product=omabuntu`, then `gh run watch -R omakasui/apt-omakasui`.
+4. Only after a successful promotion: merge `dev` into `main`, tag `vX.Y.Z`, publish the GitHub release.
+5. If the promotion fails, nothing is merged or tagged: stable users see no change. Fix the cause and start again from step 2.
+
+Omabuntu and Omadeb release a major version together: promote both products, then merge both.
