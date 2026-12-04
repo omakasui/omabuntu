@@ -5,6 +5,12 @@
 
 set -e
 
+# The update runs in a pseudo-terminal recorded to the log: gum still sees a
+# terminal and draws its prompts, and the log gets everything shown.
+if [[ -z ${OMAKUB_UPDATE_LOGGED:-} ]]; then
+  exec env OMAKUB_UPDATE_LOGGED=1 script -qefc "$(printf '%q ' "$0" "$@")" /tmp/omakub-update.log
+fi
+
 # One update at a time; see omakub-update-lock.
 if [[ -z ${OMAKUB_UPDATE_LOCKED:-} ]]; then
   exec omakub-update-lock "$0" "$@"
@@ -17,10 +23,6 @@ fi
 
 # Ask for the sudo password once for the whole update.
 omakub-update-authorize $$
-
-# Capture update logs (CLICOLOR_FORCE keeps gum styled when stdout is piped through tee)
-export CLICOLOR_FORCE=1
-exec > >(tee "/tmp/omakub-update.log") 2>&1
 
 # Finish an Ubuntu release upgrade first: until then the Omakasui sources and pipx tools are broken.
 if omakub-update-release-pending >/dev/null; then
