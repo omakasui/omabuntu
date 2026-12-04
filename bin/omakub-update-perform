@@ -21,6 +21,8 @@ if [[ -z ${OMAKUB_UPDATE_AWAKE:-} ]]; then
   exec omakub-update-stay-awake "$0" "$@"
 fi
 
+omakub-update-requires-free-space
+
 # Ask for the sudo password once for the whole update.
 omakub-update-authorize $$
 
