@@ -252,6 +252,38 @@ step_gdm() {
   fi
 }
 
+# 1.x copied the extension schemas once and never refreshed them: an update
+# that renamed or split a schema left a stale copy, which can break the schema
+# compilation. Stale = no package owns it and no extension in home has it.
+stale_extension_schemas() {
+  local file=""
+  local home_copy=""
+
+  for file in /usr/share/glib-2.0/schemas/org.gnome.shell.extensions.*.gschema.xml; do
+    if [[ ! -f $file ]] || dpkg-query -S "$file" >/dev/null 2>&1; then
+      continue
+    fi
+
+    home_copy=$(find "$HOME/.local/share/gnome-shell/extensions" -path "*/schemas/${file##*/}" -print -quit 2>/dev/null)
+    if [[ -z $home_copy ]] || ! cmp -s "$file" "$home_copy"; then
+      echo "$file"
+    fi
+  done
+}
+
+step_extension_schemas() {
+  local stale=()
+
+  mapfile -t stale < <(stale_extension_schemas)
+
+  if ((${#stale[@]} > 0)); then
+    describe "Replace ${#stale[@]} stale GNOME extension schema copies in /usr/share/glib-2.0/schemas"
+    if applying; then
+      omakub-gnome-extension-schemas
+    fi
+  fi
+}
+
 # Sources whose 1.x files are still there: one-line .list files, keys in
 # /usr/share/keyrings or trusted.gpg.d, PPAs from add-apt-repository.
 legacy_apt_sources() {
@@ -654,7 +686,7 @@ step_theme() {
   fi
 }
 
-STEPS=(step_packages step_system step_gdm step_apt_sources step_environment step_state step_font step_editor step_configs step_xcompose step_docker step_launcher_icons step_launchers step_launcher_copies step_migrations step_theme)
+STEPS=(step_packages step_system step_gdm step_extension_schemas step_apt_sources step_environment step_state step_font step_editor step_configs step_xcompose step_docker step_launcher_icons step_launchers step_launcher_copies step_migrations step_theme)
 
 run_steps() {
   local step=""
