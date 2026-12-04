@@ -13,7 +13,8 @@ if [[ $# -ne 1 ]]; then
   exit 1
 fi
 
-theme=$1
+# Theme folders are lowercase with dashes: "Tokyo Night" is tokyo-night.
+theme=$(echo "$1" | sed -E 's/<[^>]+>//g' | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
 
 if [[ -d ~/.config/omakub/themes/$theme ]]; then
   theme_dir=~/.config/omakub/themes/$theme
