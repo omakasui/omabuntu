@@ -5,6 +5,12 @@
 
 set -e
 
+walker_version() {
+  dpkg-query -W -f='${Version}' walker 2>/dev/null || true
+}
+
+walker_before=$(walker_version)
+
 echo -e "\e[32m\nUpdate system packages\e[0m"
 sudo apt-get update
 sudo apt-get -y upgrade
@@ -14,6 +20,11 @@ sudo apt-get -y dist-upgrade
 if (( $(sudo apt-get -s autoremove 2>/dev/null | grep 'The following packages will be REMOVED:' | wc -l) > 0 )); then
   echo -e "\e[32m\nRemoving unnecessary packages\e[0m"
   sudo apt-get -y autoremove
+fi
+
+# Walker keeps running the old binary until it restarts.
+if [[ $(walker_version) != "$walker_before" ]] && omakub-cmd-present walker; then
+  omakub-restart-walker
 fi
 
 # If Flatpak is installed, update Flatpak packages
