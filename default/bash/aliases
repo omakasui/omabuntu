@@ -7,11 +7,15 @@ if command -v eza &> /dev/null; then
 fi
 
 alias fd='fdfind'
+# fzf runs the preview in a plain shell, where the bat alias does not exist.
+_bat_command=$(type -P bat || type -P batcat)
+# shellcheck disable=SC2139 # The path is resolved once, here.
 if [[ "$TERM" == "xterm-kitty" ]]; then
-  alias ff="fzf --preview 'case \$(file --mime-type -b {}) in image/*) kitty icat --clear --transfer-mode=memory --stdin=no --place=\${FZF_PREVIEW_COLUMNS}x\${FZF_PREVIEW_LINES}@0x0 {} ;; *) bat --style=numbers --color=always {} ;; esac'"
+  alias ff="fzf --preview 'case \$(file --mime-type -b {}) in image/*) kitty icat --clear --transfer-mode=memory --stdin=no --place=\${FZF_PREVIEW_COLUMNS}x\${FZF_PREVIEW_LINES}@0x0 {} ;; *) $_bat_command --style=numbers --color=always {} ;; esac'"
 else
-  alias ff="fzf --preview 'bat --style=numbers --color=always {}'"
+  alias ff="fzf --preview '$_bat_command --style=numbers --color=always {}'"
 fi
+unset _bat_command
 alias eff='$EDITOR "$(ff)"'
 sff() { if [ $# -eq 0 ]; then echo "Usage: sff <destination> (e.g. sff host:/tmp/)"; return 1; fi; local file; file=$(find . -type f -printf '%T@\t%p\n' | sort -rn | cut -f2- | ff) && [ -n "$file" ] && scp "$file" "$1"; }
 
