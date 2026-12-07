@@ -62,8 +62,27 @@ else
   ICON_PATH="$ICON_DIR/$ICON_REF"
 fi
 
-# Use custom exec if provided, otherwise default behavior
-EXEC_COMMAND="${CUSTOM_EXEC:-omakub-launch-webapp $APP_URL $APP_NAME}"
+# Quotes one argument for a desktop entry's Exec key: names and URLs may hold
+# spaces, and % or $ would otherwise be read as field codes or expansions.
+# Two passes, as the spec reads them back: argument quoting, then string escapes.
+desktop_exec_quote() {
+  local value="$1"
+
+  value=${value//\\/\\\\}
+  value=${value//\"/\\\"}
+  value=${value//\`/\\\`}
+  value=${value//\$/\\\$}
+  value=${value//%/%%}
+
+  value=${value//\\/\\\\}
+  printf '"%s"' "$value"
+}
+
+if [[ -n $CUSTOM_EXEC ]]; then
+  EXEC_COMMAND="$CUSTOM_EXEC"
+else
+  EXEC_COMMAND="omakub-launch-webapp $(desktop_exec_quote "$APP_URL") $(desktop_exec_quote "$APP_NAME")"
+fi
 
 # Create application .desktop file
 DESKTOP_FILE="$HOME/.local/share/applications/$APP_NAME.desktop"
