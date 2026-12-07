@@ -13,7 +13,15 @@ command=${2:-$1}
 
 mkdir -p "$HOME/.local/bin"
 
-cat > "$HOME/.local/bin/$command" <<EOF
+target="$HOME/.local/bin/$command"
+
+# A command installed another way (a link to a native build, a binary) stays.
+if [[ -L $target ]] || { [[ -e $target ]] && ! grep -qs 'pnpm dlx' "$target"; }; then
+  echo "$command is already installed outside of Omabuntu: keeping it."
+  exit 0
+fi
+
+cat > "$target" <<EOF
 #!/bin/bash
 package="$package"
 command="$command"
@@ -77,4 +85,4 @@ echo "Could not resolve npm bin for \$package / \$command" >&2
 exit 127
 EOF
 
-chmod +x "$HOME/.local/bin/$command"
+chmod +x "$target"
