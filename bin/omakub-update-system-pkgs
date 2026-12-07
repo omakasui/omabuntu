@@ -30,5 +30,12 @@ fi
 # If Flatpak is installed, update Flatpak packages
 if omakub-cmd-present flatpak; then
   echo -e "\e[32m\nUpdate flatpak packages\e[0m"
-  flatpak update -y
+
+  # As root for the system installation: the update already holds sudo, and
+  # flatpak would otherwise stop at a polkit prompt.
+  sudo flatpak update --system -y --noninteractive
+
+  if [[ -n $(flatpak remotes --user 2>/dev/null) ]]; then
+    flatpak update --user -y --noninteractive
+  fi
 fi
