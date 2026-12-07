@@ -26,7 +26,12 @@ if [[ -z $THEME_NAME ]]; then
   exit 1
 fi
 
-# Check if theme exists before attempting removal
+# A theme name, never a path.
+if [[ $THEME_NAME == */* || $THEME_NAME == .* ]]; then
+  echo "Error: invalid theme name '$THEME_NAME'."
+  exit 1
+fi
+
 if [[ ! -d $THEME_PATH ]]; then
   echo "Error: Theme '$THEME_NAME' not found."
   exit 1
