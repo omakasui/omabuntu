@@ -3,11 +3,13 @@
 # omakub:summary=Launch the default editor as determined by $EDITOR (or nvim if missing).
 # omakub:args=<path>
 
-case "${EDITOR:-nvim}" in
+editor=${EDITOR:-nvim}
+
+case "$editor" in
 nvim | vim | nano | micro | hx | helix | fresh)
-  exec "$TERMINAL" -e "$EDITOR" "$@"
+  exec "$TERMINAL" -e "$editor" "$@"
   ;;
 *)
-  exec "$EDITOR" "$@"
+  exec "$editor" "$@"
   ;;
 esac
