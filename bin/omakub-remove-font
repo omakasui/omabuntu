@@ -2,6 +2,7 @@
 
 # omakub:summary=Remove one of the supported fonts.
 # omakub:args=<jetbrains-mono|iafonts|cascadia-mono|mscore>
+# omakub:requires-sudo=true
 
 if [[ -z "$1" ]]; then
   echo "Usage: omakub-remove-font <font>" >&2

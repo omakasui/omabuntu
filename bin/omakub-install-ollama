@@ -1,6 +1,7 @@
 #!/bin/bash
 
 # omakub:summary=Install the Ollama desktop app.
+# omakub:requires-sudo=true
 
 echo "Installing Ollama..."
 
