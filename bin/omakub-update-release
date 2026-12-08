@@ -11,11 +11,25 @@ declare -A NEXT_RELEASE=(
   [noble]=resolute
 )
 
+# Probes the target suite, in the active channel, at the address each
+# installed source uses: the product's own folder on core.omakasui.org.
 omakasui_suite_available() {
   local codename="$1"
+  local suite="$codename"
+  local sources
+  local uri
 
-  curl -fsI "https://packages.omakasui.org/dists/$codename/InRelease" >/dev/null &&
-    curl -fsI "https://core.omakasui.org/dists/$codename/InRelease" >/dev/null
+  if [[ $(omakub-version-channel) == "dev" ]]; then
+    suite="$codename-dev"
+  fi
+
+  for sources in omakasui omakasui-core; do
+    uri=$(awk '$1 == "URIs:" { print $2; exit }' "/etc/apt/sources.list.d/$sources.sources" 2>/dev/null)
+
+    if [[ -z $uri ]] || ! curl -fsI "$uri/dists/$suite/InRelease" >/dev/null; then
+      return 1
+    fi
+  done
 }
 
 # Put back the guard that keeps Ubuntu from offering release upgrades on its own.
