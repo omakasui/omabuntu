@@ -14,9 +14,10 @@ if [[ -f $plymouth_theme ]]; then
   sudo update-initramfs -u
 fi
 
-# A new GDM package can replace its dconf profile and drop the Omabuntu greeter settings.
-if [[ -f /etc/dconf/profile/gdm ]] && ! grep -q "^system-db:gdm" /etc/dconf/profile/gdm; then
-  sudo sed -i "/^user-db:user/a system-db:gdm" /etc/dconf/profile/gdm
+# The Omabuntu login settings live in the gdm system database, which only a
+# profile in /etc makes the greeter read.
+if [[ -d /etc/dconf/db/gdm.d ]]; then
+  omakub-gdm-profile
 fi
 
 sudo dconf update
