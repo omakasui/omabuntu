@@ -1,18 +1,28 @@
 #!/bin/bash
 
-# omakub:summary=Prompt for required reboot or service restarts after updates.
-
-if [[ -f $HOME/.local/state/omakub/reboot-required ]]; then
-  echo
-  gum confirm "Updates require reboot. Ready?" && omakub-system-reboot
-fi
+# omakub:summary=Prompt for required reboot, logout or service restarts after updates.
 
 for file in "$HOME"/.local/state/omakub/restart-*-required; do
   if [[ -f $file ]]; then
     filename=$(basename "$file")
-    service=$(echo "$filename" | sed 's/restart-\(.*\)-required/\1/')
+    service=${filename#restart-}
+    service=${service%-required}
+
     echo "Restarting $service"
     omakub-state clear "$filename"
     omakub-restart-"$service"
   fi
 done
+
+# Ours, or the system's after a kernel or libc upgrade.
+if [[ -f $HOME/.local/state/omakub/reboot-required || -f /var/run/reboot-required ]]; then
+  echo
+  if gum confirm "Updates require reboot. Ready?"; then
+    omakub-system-reboot
+  fi
+elif [[ -f $HOME/.local/state/omakub/logout-required ]]; then
+  echo
+  if gum confirm "Updates require logout. Ready?"; then
+    omakub-system-logout
+  fi
+fi

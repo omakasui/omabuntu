@@ -4,6 +4,7 @@
 # omakub:examples=omakub system reboot
 
 omakub-state clear re*-required
+omakub-state clear logout-required
 
 # Schedule the reboot to happen after closing windows (detached from terminal)
 nohup bash -c "sleep 2 && systemctl reboot --no-wall" >/dev/null 2>&1 &
