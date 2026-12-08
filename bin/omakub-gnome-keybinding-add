@@ -23,7 +23,7 @@ if [[ -z $KB_NAME || -z $KB_COMMAND || -z $KB_BINDING ]]; then
   exit 1
 fi
 
-# Remove any existing keybindings with the same binding sequence
+# A new binding replaces any with the same name or keys.
 DUP_CHECK_BINDINGS=$(gsettings get org.gnome.settings-daemon.plugins.media-keys custom-keybindings)
 if [[ $DUP_CHECK_BINDINGS != "@as []" && $DUP_CHECK_BINDINGS != "[]" ]]; then
   KB_BASE_SCHEMA="org.gnome.settings-daemon.plugins.media-keys"
@@ -34,7 +34,8 @@ if [[ $DUP_CHECK_BINDINGS != "@as []" && $DUP_CHECK_BINDINGS != "[]" ]]; then
   while IFS= read -r index; do
     SCHEMA_PATH="${KB_BASE_SCHEMA}.custom-keybinding:${KB_CUSTOM_PATH}/custom${index}/"
     EXISTING_BINDING=$(gsettings get "$SCHEMA_PATH" binding 2>/dev/null | tr -d "'")
-    if [[ $EXISTING_BINDING == $KB_BINDING ]]; then
+    EXISTING_NAME=$(gsettings get "$SCHEMA_PATH" name 2>/dev/null | tr -d "'")
+    if [[ $EXISTING_BINDING == "$KB_BINDING" || $EXISTING_NAME == "$KB_NAME" ]]; then
       DUPLICATE_INDICES+=("$index")
     fi
   done <<< "$DUP_INDICES"
