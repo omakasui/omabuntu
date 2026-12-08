@@ -7,4 +7,12 @@ if [[ ! -f /etc/apt/sources.list.d/docker.list ]]; then
 fi
 
 sudo apt-get update
+
+# Docker's own packages replace these: installed together, apt refuses or mixes them.
+omakub-pkg-drop docker.io docker-compose docker-doc docker-buildx podman-docker containerd runc
+
 omakub-pkg-add docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin docker-ce-rootless-extras
+
+# ufw-docker depends on docker.io | docker-ce: installed after docker-ce, apt
+# does not pull docker.io, whose buildx clashes with docker-buildx-plugin.
+omakub-pkg-add ufw-docker
