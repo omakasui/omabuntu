@@ -17,6 +17,68 @@ OMAKUB_THEMES_PATH="$OMAKUB_PATH/themes"
 THEME_NAME=$(echo "$1" | sed -E 's/<[^>]+>//g' | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
 THEME_PATH="$THEMES_DIR/$THEME_NAME"
 
+# A theme cloned from git (omakub theme install) holds whatever its author
+# pushed. What the product loads as code stays out: terminal configs name the
+# program the terminal launches, bash sources gum.env, Neovim loads *.lua, and
+# vscode.json names an extension to install. Symlinks stay out too: they point
+# wherever the author chose. The templates generate what is left out. A theme
+# written by hand in the same folder, without .git, is the user's own and is
+# copied whole.
+INSTALLED_THEME_DENIED=(alacritty.toml kitty.conf ghostty.conf gum.env vscode.json)
+
+is_denied_installed_file() {
+  local relative="$1"
+  local denied=""
+
+  if [[ $relative == *.lua ]]; then
+    return 0
+  fi
+
+  for denied in "${INSTALLED_THEME_DENIED[@]}"; do
+    if [[ $relative == "$denied" ]]; then
+      return 0
+    fi
+  done
+
+  return 1
+}
+
+stage_installed_theme() {
+  local source="$1"
+  local dest="$2"
+  local file=""
+  local relative=""
+  local scratch=""
+  local dropped=()
+
+  while IFS= read -r -d '' file; do
+    relative="${file#"$source"/}"
+
+    if is_denied_installed_file "$relative"; then
+      dropped+=("$relative")
+      continue
+    fi
+
+    mkdir -p "$dest/$(dirname "$relative")"
+    cp "$file" "$dest/$relative"
+  done < <(find "$source" -path "$source/.git" -prune -o -type f -print0)
+
+  # A theme older than colors.toml keeps its palette, not its alacritty.toml.
+  if [[ ! -f $dest/colors.toml && -f $source/alacritty.toml && ! -L $source/alacritty.toml ]]; then
+    scratch=$(mktemp -d)
+    cp "$source/alacritty.toml" "$scratch/alacritty.toml"
+    omakub-theme-colors-from-alacritty "$scratch"
+    if [[ -f $scratch/colors.toml ]]; then
+      cp "$scratch/colors.toml" "$dest/colors.toml"
+    fi
+    rm -rf "$scratch"
+  fi
+
+  if ((${#dropped[@]} > 0)); then
+    echo "Left out of the installed theme, generated instead: ${dropped[*]}" >&2
+  fi
+}
+
 # Check if the theme entered exists
 if [[ ! -d $OMAKUB_THEMES_PATH/$THEME_NAME ]] && [[ ! -d $USER_THEMES_PATH/$THEME_NAME ]]; then
   echo "Theme '$THEME_NAME' does not exist"
@@ -29,7 +91,11 @@ mkdir -p "$NEXT_THEME_PATH"
 
 # Copy official theme first, then overlay user customizations on top
 cp -r "$OMAKUB_THEMES_PATH/$THEME_NAME/"* "$NEXT_THEME_PATH/" 2>/dev/null
-cp -r "$USER_THEMES_PATH/$THEME_NAME/"* "$NEXT_THEME_PATH/" 2>/dev/null
+if [[ -d $USER_THEMES_PATH/$THEME_NAME/.git ]]; then
+  stage_installed_theme "$USER_THEMES_PATH/$THEME_NAME" "$NEXT_THEME_PATH"
+else
+  cp -r "$USER_THEMES_PATH/$THEME_NAME/"* "$NEXT_THEME_PATH/" 2>/dev/null
+fi
 
 # Generate colors.toml from alacritty.toml if theme is missing colors.toml
 if [[ ! -f $NEXT_THEME_PATH/colors.toml && -f $NEXT_THEME_PATH/alacritty.toml ]]; then
