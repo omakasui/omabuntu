@@ -17,6 +17,12 @@ USAGE
   exit 1
 fi
 
+# Only paths inside ~/.config.
+if [[ $config_file == /* || /$config_file/ == */../* ]]; then
+  echo "Error: $config_file must be a path inside ~/.config." >&2
+  exit 1
+fi
+
 # Backup the destination file (with timestamp) to avoid clobbering (Ex: alacritty.toml.bak.1753817951)
 user_config_file="${HOME}/.config/$config_file"
 default_config_file="${HOME}/.local/share/omakub/config/$config_file"

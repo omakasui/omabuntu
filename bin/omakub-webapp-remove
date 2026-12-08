@@ -40,6 +40,12 @@ if (( ${#APP_NAMES[@]} == 0 )); then
 fi
 
 for APP_NAME in "${APP_NAMES[@]}"; do
+  # The name becomes a path: ".." would remove ~/.config/omakub.
+  if [[ $APP_NAME == */* || $APP_NAME == .* ]]; then
+    echo "Skipped '$APP_NAME': not a web app name." >&2
+    continue
+  fi
+
   # A stale app-folder entry must not prevent removal of the web app itself.
   if ! omakub-gnome-grid-folder-drop "$APP_NAME.desktop" "Web Apps"; then
     echo "Warning: Could not remove $APP_NAME from the Web Apps folder; continuing." >&2
