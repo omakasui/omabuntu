@@ -24,7 +24,10 @@ fi
 for file in "${webapp_desktop_files[@]}"; do
   app_name=$(basename "$file" .desktop)
   echo "Removing web app: $app_name"
-  omakub-gnome-grid-folder-drop "$app_name.desktop" "Web Apps"
+  # A stale app-folder entry must not prevent removal of the web app itself.
+  if ! omakub-gnome-grid-folder-drop "$app_name.desktop" "Web Apps"; then
+    echo "Warning: Could not remove $app_name from the Web Apps folder; continuing." >&2
+  fi
   rm -f "$file"
   rm -f "$ICON_DIR/$app_name.png"
   rm -rf "$HOME/.config/omakub/webapp/$(echo "$app_name" | tr ' ' '-' | tr '[:upper:]' '[:lower:]')"

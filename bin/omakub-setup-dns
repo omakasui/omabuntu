@@ -6,6 +6,7 @@
 
 FALLBACK_DNS="9.9.9.9#dns.quad9.net 149.112.112.112#dns.quad9.net 2620:fe::fe#dns.quad9.net 2620:fe::9#dns.quad9.net"
 NETWORKMANAGER_DNS_CONF=/etc/NetworkManager/conf.d/90-omakub-dns.conf
+RESOLVED_DNS_CONF=/etc/systemd/resolved.conf.d/90-omakub-dns.conf
 
 # NetworkManager hands each connection the DNS servers from DHCP. With
 # systemd-resolved (Ubuntu) it stops passing them on, so resolved uses only
@@ -33,6 +34,7 @@ set_networkmanager_dns() {
 }
 
 # systemd-resolved adds DNS over TLS and the fallback servers where it runs.
+# The settings go in a drop-in: resolved.conf belongs to the distribution.
 set_resolved_dns() {
   local settings="$1"
 
@@ -40,7 +42,14 @@ set_resolved_dns() {
     return
   fi
 
-  printf '[Resolve]\n%s\n' "$settings" | sudo tee /etc/systemd/resolved.conf >/dev/null
+  sudo mkdir -p "$(dirname "$RESOLVED_DNS_CONF")"
+  printf '[Resolve]\n%s\n' "$settings" | sudo tee "$RESOLVED_DNS_CONF" >/dev/null
+
+  # Earlier versions wrote the settings over resolved.conf itself, without the
+  # distribution's comments: back to defaults, which the drop-in overrides.
+  if [[ -f /etc/systemd/resolved.conf ]] && ! grep -qvE '^(\[Resolve\]|(DNS|FallbackDNS|DNSOverTLS)=.*)$' /etc/systemd/resolved.conf; then
+    printf '[Resolve]\n' | sudo tee /etc/systemd/resolved.conf >/dev/null
+  fi
 }
 
 # systemd-networkd, where it manages the network, keeps DHCP from adding its own servers.

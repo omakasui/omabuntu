@@ -42,7 +42,8 @@ brave)
   omakub-pkg-drop brave-browser
   rm -f ~/.config/brave-flags.conf
 
-  if omakub-pkg-missing brave-origin-beta-bin; then
+  # The policies there serve every Brave channel: kept while one is installed.
+  if ! dpkg-query -W -f='${Status}\n' 'brave-browser*' 2>/dev/null | grep -q "^install ok installed"; then
     sudo rm -rf /etc/brave
   fi
   ;;

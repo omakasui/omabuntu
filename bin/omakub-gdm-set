@@ -6,7 +6,9 @@
 # omakub:requires-sudo=true
 
 # Copy a background image and logo to /usr/share/pixmaps/omakub/ and apply
-# GDM settings via dconf system-db (higher priority than file-db) and greeter.dconf-defaults.
+# the GDM settings through the gdm dconf system database. Never through
+# /etc/gdm3/greeter.dconf-defaults: gdm3 manages it with ucf, and every gdm3
+# upgrade that changes it would stop on a question.
 # The background can be a #RRGGBB hex color (generates a solid-color image)
 # or a path to an existing image file.
 
@@ -52,12 +54,5 @@ sudo tee /etc/dconf/db/gdm.d/locks/96-omakub-theme > /dev/null << 'EOF'
 /com/ubuntu/login-screen/background-size
 EOF
 
-# Also copy the same settings to the GDM file-db as a fallback (GDM compiles this into the file-db on startup)
-sudo cp "$OMAKUB_PATH/default/gdm/greeter.dconf-defaults" /etc/gdm3/greeter.dconf-defaults
-
-# Ensure the GDM dconf profile includes system-db:gdm
-if [[ -f /etc/dconf/profile/gdm ]] && ! grep -q "^system-db:gdm" /etc/dconf/profile/gdm; then
-  sudo sed -i '/^user-db:user/a system-db:gdm' /etc/dconf/profile/gdm
-fi
-
+omakub-gdm-profile
 sudo dconf update

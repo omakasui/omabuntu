@@ -1,7 +1,4 @@
-# Setup user theme folder
-if [[ -d ~/.config/omakub/themes ]]; then
-  rm -rf ~/.config/omakub/themes
-fi
+# User themes live here; a reinstall keeps them.
 mkdir -p ~/.config/omakub/themes
 
 # Set initial theme

@@ -110,7 +110,7 @@ output=$("$CLI" menu share)
 assert_output_contains "bare required-arg filename route renders CLI help" "$output" "omakub share <clipboard|file|folder> [path...]"
 
 output=$("$CLI" branch set)
-assert_output_contains "bare required-choice route renders CLI help" "$output" "omakub branch set <main|dev>"
+assert_output_contains "bare required-choice route renders CLI help" "$output" "omakub branch set <main|rc|dev>"
 
 CLI="$CLI" python3 <<'PY'
 import json

@@ -1,6 +1,7 @@
 #!/bin/bash
 
 # omakub:summary=Remove preinstalled Omabuntu applications (web apps, TUIs, and selected packages).
+# omakub:requires-sudo=true
 
 if gum confirm "Are you sure you want to remove all preinstalled web apps, TUI wrappers, and desktop applications?"; then
   echo -e "Removing preinstalled Omabuntu applications...\n"

@@ -5,8 +5,7 @@
 # omakub:examples=omakub default terminal ghostty | omakub default terminal kitty
 
 if (($# == 0)); then
-  # Same lookup order as xdg-terminal-exec on Ubuntu: the desktop's list first.
-  desktop_id=$(cat ~/.config/ubuntu-xdg-terminals.list ~/.config/xdg-terminals.list 2>/dev/null | grep -vE '^($|#)' | head -n 1)
+  desktop_id=$(omakub-terminal-desktop-id)
   case "$desktop_id" in
   Alacritty.desktop) echo "alacritty" ;;
   com.mitchellh.ghostty.desktop) echo "ghostty" ;;

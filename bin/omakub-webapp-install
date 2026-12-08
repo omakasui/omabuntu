@@ -45,6 +45,12 @@ if [[ -z $APP_NAME || -z $APP_URL ]]; then
   exit 1
 fi
 
+# The name becomes a file name: no folders, no hidden or parent paths.
+if [[ $APP_NAME == */* || $APP_NAME == .* ]]; then
+  echo "Error: the name cannot contain / or start with a dot."
+  exit 1
+fi
+
 # Resolve icon from URL or from a local icon name.
 mkdir -p "$ICON_DIR"
 

@@ -1,0 +1,42 @@
+#!/bin/bash
+
+# omakub:summary=Copy the schemas of the GNOME extensions in home where gsettings finds them.
+# omakub:requires-sudo=true
+# omakub:hidden=true
+
+# Extensions installed in ~/.local/share/gnome-shell/extensions keep their
+# schemas there, out of gsettings' reach: copies go in the system schema folder.
+# An update can rename or split a schema file, and a stale copy that defines
+# the same schema breaks the compilation, so the copies are replaced, not added
+# to. A copy is any extension schema there that no package owns; package
+# schemas are never touched.
+
+set -e
+
+system_dir=/usr/share/glib-2.0/schemas
+extensions_dir="$HOME/.local/share/gnome-shell/extensions"
+
+owned_by_package() {
+  dpkg-query -S "$1" >/dev/null 2>&1
+}
+
+stale=()
+for file in "$system_dir"/org.gnome.shell.extensions.*.gschema.xml; do
+  if [[ -f $file ]] && ! owned_by_package "$file"; then
+    stale+=("$file")
+  fi
+done
+
+if ((${#stale[@]} > 0)); then
+  sudo rm -f -- "${stale[@]}"
+fi
+
+for schema in "$extensions_dir"/*/schemas/*.gschema.xml; do
+  target="$system_dir/$(basename "$schema")"
+
+  if [[ -f $schema ]] && ! owned_by_package "$target"; then
+    sudo cp "$schema" "$target"
+  fi
+done
+
+sudo glib-compile-schemas "$system_dir"

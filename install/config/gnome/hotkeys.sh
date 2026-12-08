@@ -51,9 +51,7 @@ gsettings set org.gnome.desktop.wm.keybindings switch-input-source-backward "['<
 # Set some utility hotkeys
 gsettings set org.gnome.mutter.wayland.keybindings restore-shortcuts "['<Shift><Super>Escape']"
 
-# Empty the custom keybindings to start fresh
-gsettings set org.gnome.settings-daemon.plugins.media-keys custom-keybindings "[]"
-
+# Each binding replaces the one with its name or keys: the user's own stay.
 # Menus
 omakub-gnome-keybinding-add 'Launch apps' 'omakub-menu-app' '<Super>space'
 omakub-gnome-keybinding-add 'Omabuntu menu' 'omakub-menu' '<Alt><Super>space'
@@ -90,10 +88,10 @@ omakub-gnome-keybinding-add 'Apple Brightness max' "omakub-brightness-apple-disp
 
 # Application bindings
 omakub-gnome-keybinding-add 'Terminal' 'xdg-terminal-exec' '<Super>Return'
-omakub-gnome-keybinding-add 'Terminal' 'xdg-terminal-exec' '<Control><Alt>t'
+omakub-gnome-keybinding-add 'Terminal (alternate)' 'xdg-terminal-exec' '<Control><Alt>t'
 omakub-gnome-keybinding-add 'Tmux' 'xdg-terminal-exec bash -c "tmux attach || tmux new -s Work"' '<Super><Alt>Return'
 omakub-gnome-keybinding-add 'Browser' 'omakub-launch-browser --new-window' '<Shift><Super>b'
-omakub-gnome-keybinding-add 'Browser' 'omakub-launch-browser --new-window' '<Shift><Super>Return'
+omakub-gnome-keybinding-add 'Browser (alternate)' 'omakub-launch-browser --new-window' '<Shift><Super>Return'
 omakub-gnome-keybinding-add 'Browser (private)' 'omakub-launch-browser --private' '<Shift><Alt><Super>b'
 omakub-gnome-keybinding-add 'File manager' 'nautilus --new-window' '<Shift><Super>f'
 omakub-gnome-keybinding-add 'Docker' 'omakub-launch-tui lazydocker' '<Super><Shift>d'

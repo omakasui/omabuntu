@@ -8,16 +8,20 @@ echo "Removing Ollama..."
 # Remove service
 sudo systemctl stop ollama
 sudo systemctl disable ollama
-sudo rm /etc/systemd/system/ollama.service
+sudo rm -f /etc/systemd/system/ollama.service
+sudo systemctl daemon-reload
 
 # Remove command
 ollama_path=$(command -v ollama)
 
 if [[ -n $ollama_path ]]; then
-  sudo rm "$ollama_path"
+  sudo rm -f "$ollama_path"
 fi
 
+# The install script puts the GPU libraries here.
+sudo rm -rf /usr/local/lib/ollama
+
 # Remove installed models
-sudo rm -r /usr/share/ollama
+sudo rm -rf /usr/share/ollama
 sudo userdel ollama
 sudo groupdel ollama

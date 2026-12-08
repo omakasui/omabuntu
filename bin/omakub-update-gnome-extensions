@@ -11,6 +11,7 @@ exit_code=$?
 # Exit code 17 means updates are available
 if (( exit_code == 17 )); then
   gext update --yes
+  omakub-gnome-extension-schemas
   omakub-state set logout-required
 else
   echo -e "Already up to date."
