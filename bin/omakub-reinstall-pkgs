@@ -1,12 +1,16 @@
 #!/bin/bash
 
-# omakub:summary=Reinstall all default Omabuntu packages from the stable channel.
+# omakub:summary=Reinstall all default Omabuntu packages from the active channel.
 # omakub:requires-sudo=true
 
 set -e
 
-# Set the package repository to the stable mirrors
-omakub-refresh-apt
+# Repairs the sources on the channel already in use.
+if [[ $(omakub-version-channel) == "dev" ]]; then
+  omakub-refresh-apt dev
+else
+  omakub-refresh-apt stable
+fi
 
 # Ensure all packages are installed
 mapfile -t packages < <(grep -v '^#' "$OMAKUB_PATH/install/omakub-base.packages" | grep -v '^$')
