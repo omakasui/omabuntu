@@ -8,18 +8,36 @@ if [[ -z "$1" ]]; then
   exit 1
 fi
 
+# Families of the fonts a package installs, one per line.
+package_families() {
+  dpkg -L "$1" 2>/dev/null | grep -iE '\.(ttf|otf|ttc)$' | xargs -r fc-scan --format '%{family}\n' | tr ',' '\n'
+}
+
+refuse_current_font() {
+  local current=""
+
+  current=$(omakub-font-current 2>/dev/null)
+  if [[ -n $current ]] && package_families "$1" | grep -qixF "$current"; then
+    echo "$current is the terminal font: set another one first (omakub font set)." >&2
+    exit 1
+  fi
+}
 
 case "$1" in
 jetbrains-mono)
+  refuse_current_font fonts-jetbrains-mono
   omakub-pkg-drop fonts-jetbrains-mono
   ;;
 iafonts)
+  refuse_current_font fonts-ia-writer-mono
   omakub-pkg-drop fonts-ia-writer-mono
   ;;
 cascadia-mono)
+  refuse_current_font fonts-cascadia-mono-nf
   omakub-pkg-drop fonts-cascadia-mono-nf
   ;;
 mscore)
+  refuse_current_font ttf-mscorefonts-installer
   omakub-pkg-drop ttf-mscorefonts-installer
   ;;
 *)
