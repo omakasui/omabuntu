@@ -45,6 +45,11 @@ read -ra fingerprints <<<"$(definition_field Key-Fingerprints)"
 read -ra replaced_files <<<"$(definition_field Replaces)"
 vendor_default=$(definition_field Vendor-Default)
 
+# Sources are added before the base packages, which bring gpg, are installed.
+if ! omakub-cmd-present gpg; then
+  omakub-pkg-add gpg
+fi
+
 work_dir=$(mktemp -d)
 trap 'rm -rf "$work_dir"' EXIT
 
