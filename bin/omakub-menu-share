@@ -36,7 +36,6 @@ if [[ $MODE != "clipboard" ]] && echo "$FILES" | grep -q $'\n'; then
   readarray -t FILE_ARRAY <<<"$FILES"
   systemd-run --user --quiet --collect localsend_app --headless send "${FILE_ARRAY[@]}"
 else
-  # Single file or clipboard mode
   systemd-run --user --quiet --collect localsend_app --headless send "$FILES"
 fi
 

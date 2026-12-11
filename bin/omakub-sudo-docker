@@ -4,16 +4,10 @@
 # omakub:args=[--configured]
 # omakub:hidden=true
 
-# The docker group is root-equivalent, so Omabuntu leaves users out of it and
-# reaches the daemon through sudo or polkit instead. Commands that must choose
-# ask here rather than testing group membership themselves:
-#
-#   (default)      Does Docker need sudo right now? Decided by whether this
-#                  process can write the socket: group changes apply only to
-#                  sessions started after them.
-#   --configured   Will it need sudo once the account's groups apply?
-#
-# Succeeds (exit 0) when sudo is needed, so it reads as `if omakub-sudo-docker`.
+# Users stay out of the root-equivalent docker group: Docker goes through sudo
+# or polkit. Exits 0 when sudo is needed:
+#   (default)      now, by whether this process can write the socket
+#   --configured   once the account's groups apply
 
 DOCKER_SOCKET="${OMAKUB_DOCKER_SOCKET:-/var/run/docker.sock}"
 

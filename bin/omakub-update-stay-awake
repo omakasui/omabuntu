@@ -4,9 +4,8 @@
 # omakub:args=<command> [args...]
 # omakub:hidden=true
 
-# Updates download and reinstall packages for minutes: suspending halfway leaves
-# dpkg broken. logind may refuse the inhibitor (ssh sessions usually cannot hold
-# one): then the command runs as is.
+# A suspend halfway leaves dpkg broken. Without an inhibitor (refused over ssh)
+# the command runs as is.
 
 if (($# == 0)); then
   echo "Usage: omakub-update-stay-awake <command> [args...]" >&2

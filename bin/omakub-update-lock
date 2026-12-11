@@ -4,11 +4,9 @@
 # omakub:args=<command> [args...]
 # omakub:hidden=true
 
-# Updates, migrations and branch switches change the same files: one at a time.
-# Commands started under the lock see OMAKUB_UPDATE_LOCKED and run nested steps
-# without locking again. flock holds the lock itself (-o), so services restarted
-# in the background by an update do not keep it after the update ends.
-# 222 is flock's exit code on conflict, picked to differ from the command's own.
+# One update, migration or branch switch at a time. Nested steps see
+# OMAKUB_UPDATE_LOCKED. -o keeps the lock from services the update restarts;
+# 222 is the exit code on conflict.
 
 if (($# == 0)); then
   echo "Usage: omakub-update-lock <command> [args...]" >&2

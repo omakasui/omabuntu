@@ -103,7 +103,6 @@ omakub-theme-set-templates
 rm -rf "$CURRENT_THEME_PATH"
 mv "$NEXT_THEME_PATH" "$CURRENT_THEME_PATH"
 
-# Store theme name for reference
 echo "$THEME_NAME" > "$HOME/.local/state/omakub/current/theme.name"
 
 # Apps that pick a theme by name read "current" from their own folder.
@@ -122,7 +121,6 @@ link_app_theme() {
 
 link_app_theme btop.theme "$HOME/.config/btop/themes/current.theme"
 
-# Change background with theme
 if [[ $OMAKUB_THEME_SKIP_BACKGROUND != "1" ]]; then
   omakub-theme-bg-next
 fi

@@ -19,7 +19,6 @@ fi
 # The install script puts the GPU libraries here.
 sudo rm -rf /usr/local/lib/ollama
 
-# Remove installed models
 sudo rm -rf /usr/share/ollama
 sudo userdel ollama
 sudo groupdel ollama

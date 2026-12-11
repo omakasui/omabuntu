@@ -15,7 +15,7 @@ if gum confirm "Restore the preinstalled web apps, TUI wrappers, and desktop app
   bash "$packaging/tuis.sh"
   bash "$packaging/npm.sh"
 
-  # Mirrors the packages in omakub-remove-preinstalls that the base install adds.
+  # Same packages as omakub-remove-preinstalls.
   omakub-pkg-add \
     libreoffice \
     pinta \

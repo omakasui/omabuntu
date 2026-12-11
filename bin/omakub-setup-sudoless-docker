@@ -33,8 +33,7 @@ fi
 
 sudo usermod -aG docker "$USER"
 
-# Only a new session picks up the group, and in practice only a reboot does it
-# reliably. omakub-update-restart offers it again if it is postponed.
+# Only a new session gets the group, reliably only after a reboot.
 omakub-state set reboot-required
 
 echo

@@ -62,8 +62,7 @@ if ((interactive)); then
   set_email=1
 fi
 
-# The Compose shortcuts (Compose, Space, n/e) the install adds; the rest of a
-# hand-edited ~/.XCompose stays as it is.
+# The Compose, Space, n/e shortcuts; the rest of ~/.XCompose stays.
 set_compose_identity() {
   local key=$1
   local value=$2
@@ -76,7 +75,7 @@ set_compose_identity() {
   value=${value//\\/\\\\}
   value=${value//\"/\\\"}
 
-  # Write through a symlink, so a dotfiles-managed ~/.XCompose stays managed.
+  # Write through a symlink, so a ~/.XCompose managed elsewhere stays managed.
   file=$(readlink -f ~/.XCompose)
 
   KEY="<Multi_key> <space> <$key> :" LINE="<Multi_key> <space> <$key> : \"$value\"" \
@@ -85,7 +84,7 @@ set_compose_identity() {
       END { if (!found) print ENVIRON["LINE"] }' \
     "$file" >"$file.new"
 
-  # Rename into place so an interrupted write never leaves it partial, keeping its mode.
+  # Renamed into place, keeping the mode, so a write is never partial.
   chmod --reference="$file" "$file.new"
   mv "$file.new" "$file"
 }
