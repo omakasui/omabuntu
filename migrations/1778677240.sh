@@ -1,2 +1,2 @@
 echo "Updating Fastfetch configuration..."
-omakub-refresh-fastfetch
+omakub-refresh-config fastfetch/config.jsonc

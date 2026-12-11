@@ -292,7 +292,6 @@ gsettings get org.gnome.settings-daemon.plugins.media-keys custom-keybindings
 omakub-font-list               # Available fonts
 omakub-font-current            # Current font
 omakub-font-set <name>         # Change font
-omakub-font-size-current       # Current font size
 omakub-font-size-set <size>    # Change font size
 ```
 
@@ -352,9 +351,6 @@ omakub-refresh-config <config-file>
 
 # Refresh all GNOME settings
 omakub-refresh-gnome
-
-# Check for updates
-omakub-update-available
 ```
 
 ## Decision Framework
