@@ -13,6 +13,5 @@ omakub-pkg-drop docker.io docker-compose docker-doc docker-buildx podman-docker 
 
 omakub-pkg-add docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin docker-ce-rootless-extras
 
-# ufw-docker depends on docker.io | docker-ce: installed after docker-ce, apt
-# does not pull docker.io, whose buildx clashes with docker-buildx-plugin.
+# After docker-ce, so ufw-docker does not pull docker.io, which clashes with buildx.
 omakub-pkg-add ufw-docker

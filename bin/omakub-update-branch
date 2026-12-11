@@ -19,15 +19,12 @@ else
   stashed=false
 fi
 
-# Switch branches
 git -C "$OMAKUB_PATH" switch "$branch"
 
-# Reapply stash if we made one
 if [[ $stashed == true ]]; then
   if ! git -C "$OMAKUB_PATH" stash pop; then
     echo "⚠️ Conflicts when applying stash — stash kept"
   fi
 fi
 
-# Update the system from the new branch
 omakub-update-perform

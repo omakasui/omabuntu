@@ -8,10 +8,8 @@ FALLBACK_DNS="9.9.9.9#dns.quad9.net 149.112.112.112#dns.quad9.net 2620:fe::fe#dn
 NETWORKMANAGER_DNS_CONF=/etc/NetworkManager/conf.d/90-omakub-dns.conf
 RESOLVED_DNS_CONF=/etc/systemd/resolved.conf.d/90-omakub-dns.conf
 
-# NetworkManager hands each connection the DNS servers from DHCP. With
-# systemd-resolved (Ubuntu) it stops passing them on, so resolved uses only
-# its own servers. Without it (Debian) a global DNS setting replaces them in
-# the /etc/resolv.conf it writes. No servers removes the setting.
+# NetworkManager passes on the DHCP servers. With systemd-resolved it stops doing
+# so; without it a global DNS setting replaces them. No servers removes the setting.
 set_networkmanager_dns() {
   local servers="$1"
 
@@ -142,8 +140,7 @@ fi
 
 restart_if_active systemd-networkd systemd-resolved
 
-# resolved keeps the servers NetworkManager passed on before, even across a
-# restart: drop them from its devices once NetworkManager stops passing them.
+# resolved keeps the servers it already got, even across a restart.
 if grep -qsx "dns=none" "$NETWORKMANAGER_DNS_CONF"; then
   for device in $(nmcli -g DEVICE,STATE device | awk -F: '$2 == "connected" { print $1 }'); do
     sudo resolvectl revert "$device"

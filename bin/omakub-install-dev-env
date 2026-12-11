@@ -15,7 +15,6 @@ install_php() {
   echo -e "Installing PHP...\n"
   sudo apt-get -y install php composer --no-install-recommends
 
-  # Install commonly used PHP extensions if available
   local extensions_to_install=(
     curl
     apcu

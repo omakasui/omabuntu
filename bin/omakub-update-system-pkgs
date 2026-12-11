@@ -27,7 +27,6 @@ if [[ $(walker_version) != "$walker_before" ]] && omakub-cmd-present walker; the
   omakub-restart-walker
 fi
 
-# If Flatpak is installed, update Flatpak packages
 if omakub-cmd-present flatpak; then
   echo -e "\e[32m\nUpdate flatpak packages\e[0m"
 

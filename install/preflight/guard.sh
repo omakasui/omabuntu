@@ -22,5 +22,4 @@ if [[ $ARCH != "x86_64" ]] && [[ $ARCH != "i686" ]]; then
   abort "x86_64 CPU"
 fi
 
-# Cleared all guards
 echo "Guards: OK"

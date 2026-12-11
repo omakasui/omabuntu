@@ -35,7 +35,6 @@ run_logged() {
   script_name=$(basename "$script" .sh)
   export CURRENT_SCRIPT="$script"
 
-  # Pick up any PATH updates
   if [[ -f $HOME/.local/state/omakub/.env_update ]]; then
     source "$HOME/.local/state/omakub/.env_update"
   fi
@@ -44,8 +43,7 @@ run_logged() {
 
   headline "Running: $script_name"
 
-  # Run the script — output goes to both terminal and log via tee.
-  # pipefail ensures the exit code from bash propagates through the pipe.
+  # pipefail keeps the script's exit code through tee.
   bash "$script" 2>&1 | tee -a "$OMAKUB_INSTALL_LOG_FILE"
 
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] Completed: $script_name" | tee -a "$OMAKUB_INSTALL_LOG_FILE"

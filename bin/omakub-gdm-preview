@@ -4,10 +4,7 @@
 # omakub:args=<background-hex-or-path> <logo-path> <output-path>
 # omakub:examples=omakub gdm preview '#1e1e2e' ~/.local/share/omakub/default/gdm/logo.png /tmp/gdm-preview.png | omakub gdm preview /tmp/bg.png ~/.local/share/omakub/default/gdm/logo.png /tmp/gdm-preview.png
 
-# Render a GDM login-screen preview PNG by compositing the logo centered over
-# the background, scaled to a 1920x1080 canvas.
-# The background can be a #RRGGBB hex color (generates a solid-color canvas)
-# or a path to an existing image file.
+# The logo centered on a 1920x1080 background: a #RRGGBB color or an image.
 
 if [[ $# -ne 3 ]]; then
   echo "Usage: omakub-gdm-preview <background-hex-or-path> <logo-path> <output-path>" >&2

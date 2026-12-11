@@ -23,7 +23,6 @@ esac
 
 CURRENT_BACKGROUND_LINK="$HOME/.config/omakub/current/background"
 
-# Create symlink to the new background
 ln -nsf "$BACKGROUND" "$CURRENT_BACKGROUND_LINK"
 
 gsettings set org.gnome.desktop.background picture-uri $CURRENT_BACKGROUND_LINK

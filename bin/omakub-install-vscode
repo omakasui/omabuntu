@@ -20,5 +20,4 @@ omakub-pkg-add code
 
 mkdir -p ~/.config/Code/User
 
-# Apply Omabuntu theme to VSCode
 omakub-theme-set-vscode

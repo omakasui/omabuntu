@@ -4,12 +4,9 @@
 # omakub:requires-sudo=true
 # omakub:hidden=true
 
-# Extensions installed in ~/.local/share/gnome-shell/extensions keep their
-# schemas there, out of gsettings' reach: copies go in the system schema folder.
-# An update can rename or split a schema file, and a stale copy that defines
-# the same schema breaks the compilation, so the copies are replaced, not added
-# to. A copy is any extension schema there that no package owns; package
-# schemas are never touched.
+# gsettings does not read the schemas of extensions in home: they are copied to
+# the system folder. Copies no package owns are replaced, never added to, since
+# a stale one breaks the compilation.
 
 set -e
 

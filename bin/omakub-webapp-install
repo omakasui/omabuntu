@@ -39,7 +39,6 @@ else
   INTERACTIVE_MODE=false
 fi
 
-# Ensure valid execution
 if [[ -z $APP_NAME || -z $APP_URL ]]; then
   echo "You must set app name and app URL!"
   exit 1
@@ -90,7 +89,6 @@ else
   EXEC_COMMAND="omakub-launch-webapp $(desktop_exec_quote "$APP_URL") $(desktop_exec_quote "$APP_NAME")"
 fi
 
-# Create application .desktop file
 DESKTOP_FILE="$HOME/.local/share/applications/$APP_NAME.desktop"
 
 cat >"$DESKTOP_FILE" <<EOF
@@ -107,14 +105,12 @@ StartupWMClass=$(echo "$APP_NAME" | sed 's/[^a-zA-Z0-9]//g' | tr '[:upper:]' '[:
 Categories=GTK;
 EOF
 
-# Add mime types if provided
 if [[ -n $MIME_TYPES ]]; then
   echo "MimeType=$MIME_TYPES" >>"$DESKTOP_FILE"
 fi
 
 chmod +x "$DESKTOP_FILE"
 
-# Add to Web Apps folder in app grid
 omakub-gnome-grid-folder-add "$APP_NAME.desktop" "Web Apps"
 
 if [[ $INTERACTIVE_MODE == true ]]; then

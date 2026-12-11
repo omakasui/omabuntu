@@ -9,7 +9,6 @@ mkdir -p "$STATE_DIR"
 # Skipped migrations are tracked separately
 mkdir -p "$STATE_DIR/skipped"
 
-# Run any pending migrations
 for file in $OMAKUB_PATH/migrations/*.sh; do
   filename=$(basename "$file")
 

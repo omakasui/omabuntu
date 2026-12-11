@@ -5,9 +5,6 @@
 # omakub:examples=omakub gdm set-by-theme gruvbox
 # omakub:requires-sudo=true
 
-# Resolve a theme by name and pass its background color and unlock.png to
-# omakub-gdm-set, which handles solid-color generation and installation.
-
 if [[ $# -ne 1 ]]; then
   echo "Usage: omakub-gdm-set-by-theme <theme-name>" >&2
   exit 1

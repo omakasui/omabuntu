@@ -5,12 +5,9 @@
 # omakub:examples=omakub gdm set '#1e1e2e' ~/.local/share/omakub/default/gdm/logo.png | omakub gdm set /tmp/bg.png ~/.local/share/omakub/default/gdm/logo.png
 # omakub:requires-sudo=true
 
-# Copy a background image and logo to /usr/share/pixmaps/omakub/ and apply
-# the GDM settings through the gdm dconf system database. Never through
-# /etc/gdm3/greeter.dconf-defaults: gdm3 manages it with ucf, and every gdm3
-# upgrade that changes it would stop on a question.
-# The background can be a #RRGGBB hex color (generates a solid-color image)
-# or a path to an existing image file.
+# Settings go to the gdm dconf database, not /etc/gdm3/greeter.dconf-defaults:
+# ucf would stop gdm3 upgrades on a question. The background is a #RRGGBB color
+# or an image.
 
 if [[ $# -ne 2 ]]; then
   echo "Usage: omakub-gdm-set <background-hex-or-path> <logo-path>" >&2

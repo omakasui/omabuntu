@@ -2,7 +2,6 @@
 mkdir -p ~/.local/state/omakub
 touch ~/.local/state/omakub/first-run.mode
 
-# Register systemd user service to auto-run first-run script on next login
 mkdir -p ~/.config/systemd/user
 cat > ~/.config/systemd/user/omakub-first-run.service <<EOF
 [Unit]

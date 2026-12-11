@@ -8,7 +8,6 @@ USER_TEMPLATES_DIR="$HOME/.config/omakub/themed"
 NEXT_THEME_DIR="$HOME/.config/omakub/current/next-theme"
 COLORS_FILE="$NEXT_THEME_DIR/colors.toml"
 
-# Convert hex color to decimal RGB (e.g., "#1e1e2e" -> "30,30,46")
 hex_to_rgb() {
   local hex="${1#\#}"
   printf "%d,%d,%d" "0x${hex:0:2}" "0x${hex:2:2}" "0x${hex:4:2}"
@@ -41,12 +40,12 @@ if [[ -f $COLORS_FILE ]]; then
 
   shopt -s nullglob
 
-  # Process user templates first, then built-in templates (user overrides built-in)
+  # User templates first: they win over the built-in ones.
   for tpl in "$USER_TEMPLATES_DIR"/*.tpl "$TEMPLATES_DIR"/*.tpl; do
     filename=$(basename "$tpl" .tpl)
     output_path="$NEXT_THEME_DIR/$filename"
 
-    # Don't overwrite configs already exists in the output directory (copied from theme specific folder)
+    # Files the theme ships win over generated ones.
     if [[ ! -f $output_path ]]; then
       sed -f "$sed_script" "$tpl" >"$output_path"
     fi

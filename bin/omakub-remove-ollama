@@ -5,13 +5,11 @@
 
 echo "Removing Ollama..."
 
-# Remove service
 sudo systemctl stop ollama
 sudo systemctl disable ollama
 sudo rm -f /etc/systemd/system/ollama.service
 sudo systemctl daemon-reload
 
-# Remove command
 ollama_path=$(command -v ollama)
 
 if [[ -n $ollama_path ]]; then

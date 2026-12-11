@@ -5,8 +5,7 @@
 
 set -e
 
-# The update runs in a pseudo-terminal recorded to the log: gum still sees a
-# terminal and draws its prompts, and the log gets everything shown.
+# Recorded in a pseudo-terminal, so gum still draws its prompts.
 if [[ -z ${OMAKUB_UPDATE_LOGGED:-} ]]; then
   exec env OMAKUB_UPDATE_LOGGED=1 script -qefc "$(printf '%q ' "$0" "$@")" /tmp/omakub-update.log
 fi

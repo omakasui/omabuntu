@@ -15,12 +15,10 @@ if [[ -z $THEME_SOURCE ]]; then
   exit 1
 fi
 
-# Skip if colors.toml already exists in source theme
 if [[ -f $COLORS_OUTPUT ]]; then
   exit 0
 fi
 
-# Skip if no alacritty.toml to extract from
 if [[ ! -f $ALACRITTY_FILE ]]; then
   exit 0
 fi
@@ -109,7 +107,6 @@ extract_color_in_section() {
 
 names=(black red green yellow blue magenta cyan white)
 
-# Extract normal colors (color0-7)
 for i in {0..7}; do
   name="${names[$i]}"
   val=$(extract_color_in_section "colors.normal" "$name")
@@ -120,7 +117,6 @@ for i in {0..7}; do
   printf -v "color$i" "%s" "$val"
 done
 
-# Validate we have all normal colors (required)
 for c in color0 color1 color2 color3 color4 color5 color6 color7; do
   if [[ -z ${!c} ]]; then
     echo "Warning: Cannot extract all normal colors from $ALACRITTY_FILE, skipping generation" >&2
@@ -128,7 +124,6 @@ for c in color0 color1 color2 color3 color4 color5 color6 color7; do
   fi
 done
 
-# Extract bright colors (color8-15)
 for i in {0..7}; do
   normal="color$i"
   bright="color$((i + 8))"
@@ -142,7 +137,6 @@ for i in {0..7}; do
   printf -v "$bright" "%s" "${val:-${!normal}}"
 done
 
-# Extract primary colors
 background=$(extract_color_in_section "colors.primary" "background")
 foreground=$(extract_color_in_section "colors.primary" "foreground")
 
@@ -154,14 +148,12 @@ if [[ -z $foreground ]]; then
   foreground=$(extract_color_in_section "colors" "primary.foreground")
 fi
 
-# Extract cursor color (from [colors.cursor] section)
 cursor=$(extract_color_in_section "colors.cursor" "cursor")
 
 if [[ -z $cursor ]]; then
   cursor=$(extract_color_in_section "colors" "cursor.cursor")
 fi
 
-# Extract selection colors
 selection_background=$(extract_color_in_section "colors.selection" "background")
 
 if [[ -z $selection_background ]]; then
@@ -174,7 +166,6 @@ if [[ -z $selection_foreground ]]; then
   selection_foreground=$(extract_color_in_section "colors" "selection.text")
 fi
 
-# Apply defaults
 background=${background:-$color0}
 foreground=${foreground:-$color7}
 cursor=${cursor:-$foreground}

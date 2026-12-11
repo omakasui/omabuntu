@@ -6,25 +6,17 @@ if [[ -f /etc/fstab ]]; then
   fi
 fi
 
-# ==============================================================================
-# PLYMOUTH SETUP
-# ==============================================================================
-
 apply_plymouth() {
-  # Install and configure Omabuntu Plymouth theme
   THEME_SOURCE_DIR="$OMAKUB_PATH/default/plymouth"
 
   if [[ -d $THEME_SOURCE_DIR ]]; then
     sudo mkdir -p /usr/share/plymouth/themes/omakub/
     sudo find "$THEME_SOURCE_DIR" -maxdepth 1 -type f -exec cp -t /usr/share/plymouth/themes/omakub/ {} +
 
-    # Check if the theme is already set
     current_theme=$(readlink /etc/alternatives/default.plymouth 2>/dev/null)
     if [[ $current_theme != *"omakub"* ]]; then
-      # Install the theme as an alternative
       sudo update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/omakub/omakub.plymouth 100
 
-      # Set it as the default
       sudo update-alternatives --set default.plymouth /usr/share/plymouth/themes/omakub/omakub.plymouth
     fi
   fi
@@ -44,7 +36,6 @@ EOF
     sudo systemctl daemon-reload
   fi
 
-  # Final initramfs update to ensure all Plymouth changes are applied
   sudo update-initramfs -u
 }
 
