@@ -1,3 +1,6 @@
-# Ensure computer doesn't go to sleep or lock while installing
-gsettings set org.gnome.desktop.screensaver lock-enabled false
-gsettings set org.gnome.desktop.session idle-delay 0
+# Keep the session awake and unlocked while installing, without touching the
+# user's settings: the inhibitor ends with the installer's shell.
+if command -v gnome-session-inhibit &>/dev/null; then
+  gnome-session-inhibit --inhibit idle:suspend --reason "Installing $OMAKUB_BRAND" \
+    tail --pid=$$ -f /dev/null >/dev/null 2>&1 &
+fi
