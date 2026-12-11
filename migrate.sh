@@ -83,6 +83,18 @@ cd ~/.local/share/omakub
 git fetch origin "${OMAKUB_REF}" && git checkout "${OMAKUB_REF}"
 cd -
 
+# dev and rc use the dev packages, other branches stable; OMAKUB_CHANNEL wins.
+if [[ -n ${OMAKUB_CHANNEL:-} ]]; then
+  export OMAKUB_CHANNEL
+elif [[ $OMAKUB_REF == "dev" || $OMAKUB_REF == "rc" ]]; then
+  export OMAKUB_CHANNEL=dev
+else
+  export OMAKUB_CHANNEL=stable
+fi
+
+# The migration steps call Omabuntu commands before install.sh puts them on PATH.
+export PATH="$HOME/.local/share/omakub/bin:$PATH"
+
 # Migrate
 source "$OMAKUB_MIGRATE/all.sh"
 source ~/.local/share/omakub/install.sh
