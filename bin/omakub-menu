@@ -195,9 +195,20 @@ show_setup_menu() {
   *System*) show_setup_system_menu ;;
   *Defaults*) show_setup_default_menu ;;
   *Git*) present_terminal omakub-setup-git ;;
-  *DNS*) present_terminal omakub-setup-dns ;;
+  *DNS*) show_setup_dns_menu ;;
   *Config*) show_setup_config_menu ;;
   *) show_main_menu ;;
+  esac
+}
+
+show_setup_dns_menu() {
+  local provider=""
+
+  provider=$(menu "DNS" "Cloudflare\nGoogle\nDHCP\nCustom" "" "$(omakub-dns)")
+
+  case "$provider" in
+  Cloudflare | Google | DHCP | Custom) present_terminal "omakub-dns $provider" ;;
+  *) show_setup_menu ;;
   esac
 }
 
@@ -221,8 +232,8 @@ show_setup_system_menu() {
 
   case $(menu "System" "$options") in
   *Suspend*) omakub-toggle-suspend ;;
-  *"Enable Sudoless Docker"*) present_terminal omakub-setup-sudoless-docker ;;
-  *"Disable Sudoless Docker"*) present_terminal omakub-remove-sudoless-docker ;;
+  *"Enable Sudoless Docker"*) present_terminal omakub-setup-security-sudoless-docker ;;
+  *"Disable Sudoless Docker"*) present_terminal omakub-remove-security-sudoless-docker ;;
   *) show_setup_menu ;;
   esac
 }
@@ -446,9 +457,9 @@ show_install_elixir_menu() {
 
 show_install_editor_menu() {
   case $(menu "Install" "  VSCode\n  Zed\n  Emacs") in
-  *VSCode*) present_terminal omakub-install-vscode ;;
-  *Zed*) install "Zed" "zed" ;;
-  *Emacs*) present_terminal "omakub-install-doom-emacs" ;;
+  *VSCode*) present_terminal "omakub-install-editor vscode" ;;
+  *Zed*) present_terminal "omakub-install-editor zed" ;;
+  *Emacs*) present_terminal "omakub-install-editor emacs" ;;
   *) show_install_menu ;;
   esac
 }
@@ -464,7 +475,7 @@ show_install_terminal_menu() {
 
 show_install_ai_menu() {
   case $(menu "Install" "󱚤  Ollama") in
-  *Ollama*) present_terminal "omakub-install-ollama" ;;
+  *Ollama*) present_terminal "omakub-install-ai-ollama" ;;
   *) show_install_menu ;;
   esac
 }
@@ -589,7 +600,7 @@ show_remove_terminal_menu() {
 
 show_remove_ai_menu() {
   case $(menu "Remove AI" "󱚤  Ollama") in
-  *Ollama*) present_terminal "omakub-remove-ollama" ;;
+  *Ollama*) present_terminal "omakub-remove-ai-ollama" ;;
   *) show_remove_menu ;;
   esac
 }
@@ -603,7 +614,7 @@ show_update_menu() {
   *Config*) show_update_config_menu ;;
   *Themes*) present_terminal omakub-theme-update ;;
   *Walker*) omakub-restart-walker ;;
-  *Audio*) present_terminal omakub-restart-pipewire ;;
+  *Audio*) present_terminal omakub-restart-audio ;;
   *Firmware*) present_terminal omakub-update-firmware ;;
   *Password*) present_terminal passwd ;;
   *) show_main_menu ;;
@@ -639,14 +650,19 @@ show_about() {
 show_system_menu() {
   local options="󰌾  Lock"
   [[ ! -f ~/.local/state/omakub/toggles/suspend-off ]] && options="$options\n󰒲  Suspend"
-  options="$options\n󰌾  Logout\n󰜉  Restart\n󰐥  Shutdown"
+  options="$options\n󰌾  Logout\n󰜉  Restart"
+  if [[ $(busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager CanRebootToFirmwareSetup 2>/dev/null) == 's "yes"' ]]; then
+    options="$options\n  Firmware"
+  fi
+  options="$options\n󰐥  Shutdown"
 
   case $(menu "System" "$options") in
   *Lock*) omakub-system-lock ;;
   *Suspend*) systemctl suspend ;;
-  *Logout*) omakub-system-logout ;;
-  *Restart*) omakub-system-reboot ;;
-  *Shutdown*) omakub-system-shutdown ;;
+  *Logout*) omakub-system logout ;;
+  *Restart*) omakub-system reboot ;;
+  *Firmware*) omakub-system firmware ;;
+  *Shutdown*) omakub-system shutdown ;;
   *) back_to show_main_menu ;;
   esac
 }

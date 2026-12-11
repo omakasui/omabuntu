@@ -13,7 +13,7 @@ fi
 echo "Removing $USER from the docker group..."
 sudo gpasswd -d "$USER" docker >/dev/null
 
-# Group changes apply to new sessions only: see omakub-setup-sudoless-docker.
+# Group changes apply to new sessions only: see omakub-setup-security-sudoless-docker.
 # OMAKUB_DEFER_REBOOT lets a caller such as an update reboot at its own end.
 omakub-state set reboot-required
 
@@ -23,5 +23,5 @@ echo "asks for your password. It takes effect after a reboot."
 echo
 
 if [[ -z ${OMAKUB_DEFER_REBOOT:-} ]] && gum confirm "Reboot now?"; then
-  omakub-system-reboot
+  omakub-system reboot
 fi

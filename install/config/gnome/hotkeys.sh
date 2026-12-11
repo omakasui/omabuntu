@@ -82,9 +82,9 @@ omakub-gnome-keybinding-add 'Clear reminders' 'omakub-reminder clear' '<Super><S
 omakub-gnome-keybinding-add 'Activity' 'omakub-launch-tui btop' '<Super><Shift>t'
 
 # Control Apple Display brightness
-omakub-gnome-keybinding-add 'Apple Brightness down' "omakub-brightness-apple-display -5000" '<Control>F1'
-omakub-gnome-keybinding-add 'Apple Brightness up' "omakub-brightness-apple-display +5000" '<Control>F2'
-omakub-gnome-keybinding-add 'Apple Brightness max' "omakub-brightness-apple-display +60000" '<Control><Shift>F2'
+omakub-gnome-keybinding-add 'Apple Brightness down' "omakub-brightness-display-apple -5000" '<Control>F1'
+omakub-gnome-keybinding-add 'Apple Brightness up' "omakub-brightness-display-apple +5000" '<Control>F2'
+omakub-gnome-keybinding-add 'Apple Brightness max' "omakub-brightness-display-apple +60000" '<Control><Shift>F2'
 
 # Application bindings
 omakub-gnome-keybinding-add 'Terminal' 'xdg-terminal-exec' '<Super>Return'

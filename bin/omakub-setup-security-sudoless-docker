@@ -7,7 +7,7 @@ set -e
 
 if ! omakub-sudo-docker --configured; then
   echo "Sudoless Docker is already enabled: $USER is in the docker group."
-  echo "To disable it again, run: omakub remove sudoless-docker"
+  echo "To disable it again, run: omakub remove security sudoless-docker"
   exit 0
 fi
 
@@ -38,9 +38,9 @@ omakub-state set reboot-required
 
 echo
 echo "Sudoless Docker enabled: it takes effect after a reboot."
-echo "To disable it again, run: omakub remove sudoless-docker"
+echo "To disable it again, run: omakub remove security sudoless-docker"
 echo
 
 if gum confirm "Reboot now?"; then
-  omakub-system-reboot
+  omakub-system reboot
 fi

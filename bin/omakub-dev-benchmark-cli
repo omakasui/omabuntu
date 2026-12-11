@@ -2,7 +2,7 @@
 
 # omakub:summary=Measure Omabuntu CLI response times
 # omakub:args=[--repeat=<count>]
-# omakub:examples=omakub dev benchmark | omakub dev benchmark --repeat=10
+# omakub:examples=omakub dev benchmark cli | omakub dev benchmark cli --repeat=10
 
 set -euo pipefail
 
@@ -13,7 +13,7 @@ REPEAT=5
 show_help() {
   cat <<'EOF'
 Usage:
-  omakub dev benchmark [--repeat=<count>]
+  omakub dev benchmark cli [--repeat=<count>]
 
 Measure response times for common Omabuntu CLI surfaces.
 

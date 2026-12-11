@@ -192,7 +192,7 @@ check_docker() {
   if omakub-sudo-docker --configured; then
     pass "Docker goes through sudo and polkit"
   else
-    warn "$USER is in the docker group: root-equivalent without a password" "omakub-remove-sudoless-docker"
+    warn "$USER is in the docker group: root-equivalent without a password" "omakub-remove-security-sudoless-docker"
   fi
 }
 
@@ -220,7 +220,7 @@ check_login() {
 check_restart() {
   if [[ -f $STATE_DIR/reboot-required || -f /var/run/reboot-required ]]; then
     section "Restart"
-    warn "an update asked for a reboot that has not happened yet" "omakub-system-reboot"
+    warn "an update asked for a reboot that has not happened yet" "omakub-system reboot"
   fi
 }
 

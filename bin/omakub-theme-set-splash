@@ -1,16 +1,20 @@
 #!/bin/bash
 
-# omakub:summary=Set the Plymouth boot theme from an Omabuntu theme
-# omakub:args=<theme-name>
+# omakub:summary=Apply a theme's colors and unlock logo to the boot splash and the login screen
+# omakub:args=[theme-name]
+# omakub:examples=omakub theme set splash | omakub theme set splash "Tokyo Night"
 # omakub:requires-sudo=true
 
-if [[ $# -ne 1 ]]; then
-  echo "Usage: omakub-plymouth-set-by-theme <theme-name>" >&2
+if (($# > 1)); then
+  echo "Usage: omakub-theme-set-splash [theme-name]" >&2
   exit 1
 fi
 
+# Without a name, the current theme.
+theme_name="${1:-$(omakub-theme-current)}"
+
 # Theme folders are lowercase with dashes: "Tokyo Night" is tokyo-night.
-theme=$(echo "$1" | sed -E 's/<[^>]+>//g' | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
+theme=$(echo "$theme_name" | sed -E 's/<[^>]+>//g' | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
 
 if [[ -d ~/.config/omakub/themes/$theme ]]; then
   theme_dir=~/.config/omakub/themes/$theme

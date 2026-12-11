@@ -108,7 +108,7 @@ cat $(which omakub-theme-set)
 | `omakub-theme-*`            | Theme management                          | `omakub-theme-set <name>`     |
 | `omakub-install-*`          | Install optional software                 | `omakub-install-docker-dbs`   |
 | `omakub-launch-*`           | Launch apps                               | `omakub-launch-browser`       |
-| `omakub-cmd-*`              | System commands                           | `omakub-system-shutdown`      |
+| `omakub-cmd-*`              | System commands                           | `omakub-system shutdown`      |
 | `omakub-font-*`             | Font management                           | `omakub-font-set <name>`      |
 | `omakub-gnome-keybinding-*` | Keybinding management                     | `omakub-gnome-keybinding-add` |
 | `omakub-update`             | System update                             | `omakub-update`               |
@@ -332,9 +332,9 @@ gsettings set org.gnome.settings-daemon.plugins.color night-light-temperature 40
 ```bash
 omakub-update                  # Full system update (Ubuntu + Omabuntu)
 omakub-state                   # Show Omabuntu state/version
-omakub-system-shutdown            # Shutdown
-omakub-system-reboot              # Reboot
-omakub-system-logout              # Logout
+omakub-system shutdown            # Shutdown
+omakub-system reboot              # Reboot
+omakub-system logout              # Logout
 omakub-system-lock         # Lock screen
 ```
 
@@ -380,7 +380,7 @@ This skill intentionally does not cover Omabuntu source development. Do not use 
 
 - "Change my theme to catppuccin" -> `omakub-theme-set catppuccin`
 - "Add a keybinding for Ctrl+Alt+E to open file manager" -> `omakub-gnome-keybinding-add "File Manager" "nautilus" "<Primary><Alt>e"`
-- "Install Visual Studio Code" -> `omakub-install-vscode`
+- "Install Visual Studio Code" -> `omakub-install-editor vscode`
 - "Make the terminal font bigger" -> `omakub-font-size-set 12`
 - "Set up night light to turn on automatically" -> `gsettings set org.gnome.settings-daemon.plugins.color night-light-enabled true; gsettings set org.gnome.settings-daemon.plugins.color night-light-schedule-automatic true`
 - "Customize the tokyo-night theme colors" -> Create `~/.config/omakub/themes/tokyo-night-custom/` by copying from stock, then edit
