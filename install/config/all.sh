@@ -8,6 +8,7 @@ run_logged $OMAKUB_INSTALL/config/user-dirs.sh
 run_logged $OMAKUB_INSTALL/config/nautilus-python.sh
 run_logged $OMAKUB_INSTALL/config/localdb.sh
 run_logged $OMAKUB_INSTALL/config/walker-elephant.sh
+run_logged $OMAKUB_INSTALL/config/firewall.sh
 run_logged $OMAKUB_INSTALL/config/sudoless-asdcontrol.sh
 run_logged $OMAKUB_INSTALL/config/omakub-ai-skill.sh
 run_logged $OMAKUB_INSTALL/config/release-upgrades.sh
