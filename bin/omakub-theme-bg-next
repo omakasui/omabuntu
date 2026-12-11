@@ -3,10 +3,10 @@
 # omakub:summary=Cycle to the next background for the current theme
 # omakub:examples=omakub theme bg next
 
-THEME_NAME=$(cat "$HOME/.config/omakub/current/theme.name" 2>/dev/null)
-THEME_BACKGROUNDS_PATH="$HOME/.config/omakub/current/theme/backgrounds/"
+THEME_NAME=$(cat "$HOME/.local/state/omakub/current/theme.name" 2>/dev/null)
+THEME_BACKGROUNDS_PATH="$HOME/.local/state/omakub/current/theme/backgrounds/"
 USER_BACKGROUNDS_PATH="$HOME/.config/omakub/backgrounds/$THEME_NAME/"
-CURRENT_BACKGROUND_LINK="$HOME/.config/omakub/current/background"
+CURRENT_BACKGROUND_LINK="$HOME/.local/state/omakub/current/background"
 
 mapfile -d '' -t BACKGROUNDS < <(
   find -L "$USER_BACKGROUNDS_PATH" "$THEME_BACKGROUNDS_PATH" -maxdepth 1 -type f \

@@ -1,4 +1,4 @@
-general.import = [ "~/.config/omakub/current/theme/alacritty.toml" ]
+general.import = [ "~/.local/state/omakub/current/theme/alacritty.toml" ]
 
 [env]
 TERM = "xterm-256color"

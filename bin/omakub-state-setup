@@ -1,0 +1,64 @@
+#!/bin/bash
+
+# omakub:summary=Keep the current theme in ~/.local/state/omakub/current, linked from its old path.
+# omakub:hidden=true
+
+# Configs import ~/.local/state/omakub/current/theme/* by path; the old path
+# ~/.config/omakub/current, where earlier versions kept it, stays as a link. Idempotent.
+
+set -e
+
+STATE_CURRENT="$HOME/.local/state/omakub/current"
+LEGACY_CURRENT="$HOME/.config/omakub/current"
+
+move_legacy_current() {
+  local backup_dir=""
+
+  # Both exist when a newer command ran before the move: the old folder, which the
+  # configs read, wins.
+  if [[ -e $STATE_CURRENT ]]; then
+    backup_dir="$HOME/.local/state/omakub/backups/$(date +%Y%m%d-%H%M%S)"
+    mkdir -p "$backup_dir"
+    mv "$STATE_CURRENT" "$backup_dir/current"
+    echo "Backed up $STATE_CURRENT to $backup_dir/current"
+  fi
+
+  mkdir -p "$(dirname "$STATE_CURRENT")"
+  mv "$LEGACY_CURRENT" "$STATE_CURRENT"
+  echo "Moved $LEGACY_CURRENT to $STATE_CURRENT"
+}
+
+# The background link may point inside the old folder: point it at the new one.
+relink_background() {
+  local background_link="$STATE_CURRENT/background"
+  local target=""
+
+  [[ -L $background_link ]] || return 0
+
+  target=$(readlink "$background_link")
+  if [[ $target == "$LEGACY_CURRENT/"* ]]; then
+    ln -snf "$STATE_CURRENT/${target#"$LEGACY_CURRENT/"}" "$background_link"
+  fi
+}
+
+link_legacy_current() {
+  if [[ -L $LEGACY_CURRENT && $(readlink "$LEGACY_CURRENT") == "$STATE_CURRENT" ]]; then
+    return 0
+  fi
+
+  if [[ -e $LEGACY_CURRENT && ! -L $LEGACY_CURRENT ]]; then
+    echo "Not linking $LEGACY_CURRENT: it is not a folder or a link" >&2
+    return 1
+  fi
+
+  mkdir -p "$(dirname "$LEGACY_CURRENT")"
+  ln -snf "$STATE_CURRENT" "$LEGACY_CURRENT"
+}
+
+if [[ -d $LEGACY_CURRENT && ! -L $LEGACY_CURRENT ]]; then
+  move_legacy_current
+fi
+
+mkdir -p "$STATE_CURRENT"
+relink_background
+link_legacy_current

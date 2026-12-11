@@ -1,5 +1,5 @@
 # Dynamic theme colors
-config-file = ?"~/.config/omakub/current/theme/ghostty.conf"
+config-file = ?"~/.local/state/omakub/current/theme/ghostty.conf"
 
 # Font
 font-family = "CaskaydiaMono Nerd Font"

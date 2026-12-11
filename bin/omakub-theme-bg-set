@@ -21,7 +21,8 @@ zoom | centered | scaled | stretched | wallpaper | spanned | none) ;;
   ;;
 esac
 
-CURRENT_BACKGROUND_LINK="$HOME/.config/omakub/current/background"
+CURRENT_BACKGROUND_LINK="$HOME/.local/state/omakub/current/background"
+omakub-state-setup >/dev/null
 
 ln -nsf "$BACKGROUND" "$CURRENT_BACKGROUND_LINK"
 
