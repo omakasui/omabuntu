@@ -1,0 +1,35 @@
+#!/bin/bash
+
+# omakub:summary=Run a command while holding the Omabuntu update lock.
+# omakub:args=<command> [args...]
+# omakub:hidden=true
+
+# Updates, migrations and branch switches change the same files: one at a time.
+# Commands started under the lock see OMAKUB_UPDATE_LOCKED and run nested steps
+# without locking again. flock holds the lock itself (-o), so services restarted
+# in the background by an update do not keep it after the update ends.
+# 222 is flock's exit code on conflict, picked to differ from the command's own.
+
+if (($# == 0)); then
+  echo "Usage: omakub-update-lock <command> [args...]" >&2
+  exit 2
+fi
+
+if [[ -n ${OMAKUB_UPDATE_LOCKED:-} ]]; then
+  exec "$@"
+fi
+
+# The runtime folder is private to the user; without one, use the state folder.
+lock_dir="${XDG_RUNTIME_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/omakub}"
+mkdir -p "$lock_dir"
+lock_file="$lock_dir/omakub-update.lock"
+
+flock -n -o -E 222 "$lock_file" env OMAKUB_UPDATE_LOCKED=1 "$@"
+status=$?
+
+if ((status == 222)); then
+  echo "Another Omabuntu update is running: wait for it to finish, then try again." >&2
+  exit 1
+fi
+
+exit "$status"

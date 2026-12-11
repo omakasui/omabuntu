@@ -1,0 +1,33 @@
+#!/bin/bash
+
+# omakub:summary=Run a command while keeping the machine from sleeping.
+# omakub:args=<command> [args...]
+# omakub:hidden=true
+
+# Updates download and reinstall packages for minutes: suspending halfway leaves
+# dpkg broken. logind may refuse the inhibitor (ssh sessions usually cannot hold
+# one): then the command runs as is.
+
+if (($# == 0)); then
+  echo "Usage: omakub-update-stay-awake <command> [args...]" >&2
+  exit 2
+fi
+
+can_inhibit_sleep() {
+  [[ -d /run/systemd/system ]] &&
+    systemd-inhibit --no-ask-password --what=sleep:idle --who=Omabuntu --why="Check" true 2>/dev/null
+}
+
+if [[ -n ${OMAKUB_UPDATE_AWAKE:-} ]]; then
+  exec "$@"
+fi
+
+# Set either way: commands that call this on themselves check it to run once.
+export OMAKUB_UPDATE_AWAKE=1
+
+if ! can_inhibit_sleep; then
+  exec "$@"
+fi
+
+exec systemd-inhibit --no-ask-password --what=sleep:idle --who=Omabuntu \
+  --why="Updating Omabuntu" "$@"

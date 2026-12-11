@@ -2,6 +2,11 @@
 
 # omakub:summary=Run all pending migrations to bring the system in line with the installed version.
 
+# One update at a time; see omakub-update-lock.
+if [[ -z ${OMAKUB_UPDATE_LOCKED:-} ]]; then
+  exec omakub-update-lock "$0" "$@"
+fi
+
 # Where we store an empty file for each migration that has already been performed.
 STATE_DIR="$HOME/.local/state/omakub/migrations"
 mkdir -p "$STATE_DIR"

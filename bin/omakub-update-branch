@@ -12,6 +12,11 @@ fi
 
 branch="$1"
 
+# One update at a time; see omakub-update-lock.
+if [[ -z ${OMAKUB_UPDATE_LOCKED:-} ]]; then
+  exec omakub-update-lock "$0" "$@"
+fi
+
 if ! git -C "$OMAKUB_PATH" diff --quiet || ! git -C "$OMAKUB_PATH" diff --cached --quiet; then
   stashed=true
   git -C "$OMAKUB_PATH" stash push -u -m "Autostash before switching to $branch"
