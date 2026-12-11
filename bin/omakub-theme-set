@@ -116,6 +116,5 @@ omakub-restart-opencode
 omakub-theme-set-gnome
 omakub-theme-set-gnome-extensions
 omakub-theme-set-vscode
-omakub-theme-set-obsidian
 
 omakub-hook theme-set "$THEME_NAME" >/dev/null

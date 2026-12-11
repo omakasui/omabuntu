@@ -80,7 +80,6 @@ Omabuntu is built on:
 | **Alacritty/Kitty/Ghostty** | Terminals            | `~/.config/<terminal>/`    |
 | **Walker**                  | Application launcher | `~/.config/walker/`        |
 | **Neovim/LazyVim**          | Text editor          | `~/.config/nvim/`          |
-| **Zellij**                  | Terminal multiplexer | `~/.config/zellij/`        |
 | **Starship**                | Shell prompt         | `~/.config/starship.toml`  |
 
 ## Command Discovery
@@ -174,7 +173,6 @@ gsettings set org.gnome.desktop.wm.keybindings close "['<Super>w']"
 | neovim    | `~/.config/nvim/`                  |
 | starship  | `~/.config/starship.toml`          |
 | git       | `~/.config/git/config`             |
-| zellij    | `~/.config/zellij/`                |
 
 ## Safe Customization Patterns
 
@@ -261,7 +259,7 @@ Theme files affect:
 
 - GNOME appearance (GTK theme, icons, cursor)
 - Terminal colors (alacritty, kitty)
-- Editor themes (VS Code, Neovim, Obsidian)
+- Editor themes (VS Code, Neovim)
 - Background wallpaper
 
 ### Keybindings
@@ -309,9 +307,9 @@ omakub-install-terminal <name> # Install and set default terminal
 
 # Available installers (omakub-install-* in ~/.local/share/omakub/bin):
 # - Browsers: brave, chromium, firefox, zen
-# - Dev tools: docker, neovim, visual-studio-code, cursor, zed, github-cli
-# - Terminals: alacritty, kitty
-# - Utilities: 1password, obsidian, signal, discord, spotify, obs-studio
+# - Dev tools: docker, neovim, visual-studio-code, zed, github-cli
+# - Terminals: alacritty, ghostty, kitty
+# - Services: bitwarden, dropbox, spotify
 # And many more...
 
 # Application folder management (for GNOME app grid)

@@ -41,7 +41,7 @@ for disabled_file in "$sources_dir"/*.list.disabled; do
   sudo rm "$disabled_file"
 done
 
-# Third-party sources: rewrite the codename (docker, tailscale, PPAs) and undo the
+# Third-party sources: rewrite the codename (docker, PPAs) and undo the
 # upgrader's disabling. Sources without a codename (mise, vscode, ...) are only re-enabled.
 for source_file in "$sources_dir"/*.sources "$sources_dir"/*.list; do
   source_name=$(basename "$source_file")
