@@ -27,7 +27,7 @@ if [[ $APP_NAME == */* || $APP_NAME == .* ]]; then
   exit 1
 fi
 
-ICON_DIR="$HOME/.local/share/applications/icons"
+ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
 DESKTOP_FILE="$HOME/.local/share/applications/$APP_NAME.desktop"
 
 if [[ ! $ICON_URL =~ ^https?:// ]] && [[ -f $ICON_URL ]]; then
@@ -52,6 +52,7 @@ Terminal=false
 Type=Application
 Icon=$ICON_PATH
 StartupNotify=true
+X-Omakub-TUI=true
 EOF
 
 chmod +x "$DESKTOP_FILE"
