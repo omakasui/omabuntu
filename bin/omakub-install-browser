@@ -18,13 +18,6 @@ copy_chromium_flags() {
   cp -f "${OMAKUB_PATH:-$HOME/.local/share/omakub}/config/chromium-flags.conf" "$1"
 }
 
-setup_firefox_preferences() {
-  local distribution_dir="$1"
-
-  setup_policy_directory "$distribution_dir"
-  sudo cp -f "$OMAKUB_PATH/default/firefox/policies.json" "$distribution_dir/policies.json"
-}
-
 setup_firefox_wayland() {
   mkdir -p ~/.config/environment.d
   echo "MOZ_ENABLE_WAYLAND=1" > ~/.config/environment.d/omakub-firefox-wayland.conf
@@ -55,7 +48,7 @@ brave)
 firefox)
   omakub-install-browser-firefox || exit 1
 
-  setup_firefox_preferences /usr/lib/firefox/distribution
+  # The policies come from omakub-settings, in /etc/firefox/policies.
   setup_firefox_wayland
   announce_browser_installed "Firefox"
   ;;
@@ -63,7 +56,8 @@ zen)
   echo "Installing Zen..."
   omakub-pkg-add zen-browser || exit 1
 
-  setup_firefox_preferences /opt/zen-browser/distribution
+  # Zen reads policies from its own folder: the same ones as Firefox.
+  sudo install -D -m 0644 /etc/firefox/policies/policies.json /opt/zen-browser/distribution/policies.json
   setup_firefox_wayland
   announce_browser_installed "Zen"
   ;;
