@@ -1,46 +1,31 @@
-# Must not be on a LVM partition
-LVM_DETECTED=false
-if [[ -f /etc/fstab ]]; then
-  if grep -Pq '/dev/(mapper/|disk/by-id/dm)' /etc/fstab; then
-    LVM_DETECTED=true
-  fi
+# Plymouth may break encrypted boot on LVM: the boot screen stays as it is.
+if omakub-system-lvm; then
+  echo "LVM detected: skipping the Plymouth boot screen."
+  exit 0
 fi
 
-apply_plymouth() {
-  THEME_SOURCE_DIR="$OMAKUB_PATH/default/plymouth"
-
-  if [[ -d $THEME_SOURCE_DIR ]]; then
-    sudo mkdir -p /usr/share/plymouth/themes/omakub/
-    sudo find "$THEME_SOURCE_DIR" -maxdepth 1 -type f -exec cp -t /usr/share/plymouth/themes/omakub/ {} +
-
-    current_theme=$(readlink /etc/alternatives/default.plymouth 2>/dev/null)
-    if [[ $current_theme != *"omakub"* ]]; then
-      sudo update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/omakub/omakub.plymouth 100
-
-      sudo update-alternatives --set default.plymouth /usr/share/plymouth/themes/omakub/omakub.plymouth
-    fi
-  fi
-
-  if [[ ! -f /etc/systemd/system/plymouth-quit.service.d/wait-for-graphical.conf ]]; then
-    # Make plymouth remain until graphical.target
-    sudo mkdir -p /etc/systemd/system/plymouth-quit.service.d
-    sudo tee /etc/systemd/system/plymouth-quit.service.d/wait-for-graphical.conf <<'EOF'
+# Keep the boot screen until the login screen is up.
+sudo mkdir -p /etc/systemd/system/plymouth-quit.service.d
+sudo tee /etc/systemd/system/plymouth-quit.service.d/wait-for-graphical.conf >/dev/null <<'CONF'
 [Unit]
 After=multi-user.target
-EOF
-  fi
+CONF
 
-  # Mask plymouth-quit-wait.service only if not already masked
-  if ! systemctl is-enabled plymouth-quit-wait.service | grep -q masked; then
-    sudo systemctl mask plymouth-quit-wait.service
-    sudo systemctl daemon-reload
-  fi
-
-  sudo update-initramfs -u
-}
-
-if [[ $LVM_DETECTED == true ]]; then
-  echo "Warning: LVM partition detected. Plymouth may not work properly with encrypted LVM setups. Skipping Plymouth installation."
-else
-  apply_plymouth
+if ! systemctl is-enabled plymouth-quit-wait.service | grep -q masked; then
+  sudo systemctl mask plymouth-quit-wait.service
 fi
+sudo systemctl daemon-reload
+
+# GRUB shows Plymouth only with splash on the kernel command line: Ubuntu has
+# it, Debian not. A drop-in leaves /etc/default/grub to the distro.
+if [[ -f /etc/default/grub ]]; then
+  sudo install -D -m 0644 /dev/stdin /etc/default/grub.d/90-omakub-splash.cfg <<'CONF'
+case " $GRUB_CMDLINE_LINUX_DEFAULT " in
+*" splash "*) ;;
+*) GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT splash" ;;
+esac
+CONF
+  sudo update-grub
+fi
+
+omakub-refresh-plymouth

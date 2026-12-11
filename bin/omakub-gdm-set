@@ -2,7 +2,7 @@
 
 # omakub:summary=Set the GDM login screen background and logo
 # omakub:args=<background-hex-or-path> <logo-path>
-# omakub:examples=omakub gdm set '#1e1e2e' ~/.local/share/omakub/default/gdm/logo.png | omakub gdm set /tmp/bg.png ~/.local/share/omakub/default/gdm/logo.png
+# omakub:examples=omakub gdm set '#1e1e2e' ~/.local/share/omakub/default/plymouth/logo.png | omakub gdm set /tmp/bg.png ~/.local/share/omakub/default/plymouth/logo.png
 # omakub:requires-sudo=true
 
 # Settings go to the gdm dconf database, not /etc/gdm3/greeter.dconf-defaults:
