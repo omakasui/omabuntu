@@ -110,11 +110,9 @@ fi
 
 omakub-restart-btop
 omakub-restart-terminal
-omakub-restart-zellij
 omakub-restart-opencode
 
 omakub-theme-set-gnome
-omakub-theme-set-gnome-extensions
 omakub-theme-set-vscode
 
 omakub-hook theme-set "$THEME_NAME" >/dev/null
