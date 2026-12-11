@@ -1,3 +1,3 @@
 ICON_DIR="$HOME/.local/share/applications/icons"
 
-omakub-tui-install "Docker" "lazydocker" "$ICON_DIR/Docker.png"
+omakub-tui-install "Docker" "omakub-launch-docker-tui" "$ICON_DIR/Docker.png"
