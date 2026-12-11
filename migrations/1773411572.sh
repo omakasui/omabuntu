@@ -18,7 +18,6 @@ omakub-gnome-keybinding-drop 'Omakub Background Next'
 omakub-gnome-keybinding-drop 'Omabuntu Background Next'
 omakub-gnome-keybinding-add 'Omabuntu Background Next' 'omakub-menu background' '<Super><Control>space'
 
-bash $OMAKUB_PATH/install/first-run/elephant.sh
 
 # Require a logout to apply the new keybinding and menu changes
 omakub-state set logout-required
