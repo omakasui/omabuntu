@@ -6,6 +6,6 @@
 
 for pkg in "$@"; do
   if omakub-pkg-present "$pkg"; then
-    sudo apt-get -y remove --purge "$pkg"
+    omakub-apt -y remove --purge "$pkg"
   fi
 done

@@ -4,5 +4,5 @@ if [[ ! -f /etc/apt/sources.list.d/mise.list ]]; then
   echo "deb [signed-by=/etc/apt/keyrings/mise-archive-keyring.asc] https://mise.en.dev/deb stable main" | sudo tee /etc/apt/sources.list.d/mise.list
 fi
 
-sudo apt-get update
+omakub-apt update
 omakub-pkg-add mise

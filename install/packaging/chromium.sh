@@ -16,5 +16,5 @@ Pin-Priority: 700
 EOF
 fi
 
-sudo apt-get update
+omakub-apt update
 omakub-pkg-add chromium

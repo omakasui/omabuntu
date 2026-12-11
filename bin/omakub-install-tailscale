@@ -13,7 +13,7 @@ if [[ ! -f /etc/apt/sources.list.d/tailscale.list ]]; then
   curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/$CODENAME.tailscale-keyring.list | sudo tee /etc/apt/sources.list.d/tailscale.list >/dev/null
 fi
 
-sudo apt-get update
+omakub-apt update
 omakub-pkg-add tailscale
 
 echo -e "\nStarting Tailscale..."

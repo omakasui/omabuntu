@@ -6,7 +6,7 @@ if [[ ! -f /etc/apt/sources.list.d/docker.list ]]; then
     echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
 fi
 
-sudo apt-get update
+omakub-apt update
 
 # Docker's own packages replace these: installed together, apt refuses or mixes them.
 omakub-pkg-drop docker.io docker-compose docker-doc docker-buildx podman-docker containerd runc

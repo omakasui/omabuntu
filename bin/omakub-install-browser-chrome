@@ -18,5 +18,5 @@ Signed-By: /usr/share/keyrings/google-chrome.gpg
 EOF
 fi
 
-sudo apt-get update
+omakub-apt update
 omakub-pkg-add google-chrome-stable
