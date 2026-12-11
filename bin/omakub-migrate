@@ -20,14 +20,23 @@ for file in $OMAKUB_PATH/migrations/*.sh; do
   if [[ ! -f $STATE_DIR/$filename && ! -f $STATE_DIR/skipped/$filename ]]; then
     echo -e "\e[32m\nRunning migration (${filename%.sh})\e[0m"
 
-    if bash $file; then
+    status=0
+    bash "$file" || status=$?
+
+    # 75 (EX_TEMPFAIL): the migration waits on something not available yet, such
+    # as a vendor key server. It stays pending and holds back the ones after it,
+    # but the update goes on; the next update runs it again.
+    if ((status == 75)); then
+      echo "Migration ${filename%.sh} will run again at the next update."
+      break
+    fi
+
+    if ((status == 0)); then
       touch "$STATE_DIR/$filename"
+    elif gum confirm "Migration ${filename%.sh} failed. Skip and continue?"; then
+      touch "$STATE_DIR/skipped/$filename"
     else
-      if gum confirm "Migration ${filename%.sh} failed. Skip and continue?"; then
-        touch "$STATE_DIR/skipped/$filename"
-      else
-        exit 1
-      fi
+      exit 1
     fi
   fi
 done
