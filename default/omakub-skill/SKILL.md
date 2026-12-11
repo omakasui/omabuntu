@@ -341,6 +341,9 @@ omakub-system-lock         # Lock screen
 ## Troubleshooting
 
 ```bash
+# Start here: what is off, with the command that fixes it (read-only)
+omakub-doctor
+
 # Reset specific config to defaults
 omakub-refresh-<app>
 
