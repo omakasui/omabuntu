@@ -1,0 +1,96 @@
+#!/bin/bash
+
+# omakub:summary=Add a third-party apt source from its definition, after checking the key's fingerprint.
+# omakub:args=<name>
+# omakub:examples=omakub-apt-source-add docker
+# omakub:requires-sudo=true
+# omakub:hidden=true
+
+# Definitions: default/apt-sources/<name>.sources, deb822 plus comment fields:
+#   Key-URL           the signing key
+#   Key-Fingerprints  every primary key in it, exactly
+#   Replaces          older files of the same vendor, removed to avoid duplicates
+#   Vendor-Default    /etc/default file that stops the vendor adding its own source
+# {codename} and {arch} are filled in. <name>.pref, installed as the source's pin,
+# limits it to the vendor's own packages.
+
+set -e
+
+OMAKUB_PATH="${OMAKUB_PATH:-$HOME/.local/share/omakub}"
+
+name="${1:?usage: omakub-apt-source-add <name>}"
+definition="$OMAKUB_PATH/default/apt-sources/$name.sources"
+pin="$OMAKUB_PATH/default/apt-sources/$name.pref"
+keyring="/etc/apt/keyrings/$name.gpg"
+source_file="/etc/apt/sources.list.d/$name.sources"
+
+if [[ ! -f $definition ]]; then
+  echo "No apt source definition named $name" >&2
+  exit 1
+fi
+
+codename=$(omakub-version-codename)
+arch=$(dpkg --print-architecture)
+
+fill_placeholders() {
+  sed -e "s/{codename}/$codename/g" -e "s/{arch}/$arch/g"
+}
+
+definition_field() {
+  sed -n "s/^# $1: //p" "$definition" | fill_placeholders
+}
+
+key_url=$(definition_field Key-URL)
+read -ra fingerprints <<<"$(definition_field Key-Fingerprints)"
+read -ra replaced_files <<<"$(definition_field Replaces)"
+vendor_default=$(definition_field Vendor-Default)
+
+work_dir=$(mktemp -d)
+trap 'rm -rf "$work_dir"' EXIT
+
+# --show-keys reads the file without a keyring or gpg-agent.
+export GNUPGHOME="$work_dir/gnupg"
+mkdir -m 700 "$GNUPGHOME"
+
+curl -fsSL "$key_url" -o "$work_dir/key"
+
+found_fingerprints=$(gpg --batch --show-keys --with-colons "$work_dir/key" 2>/dev/null |
+  awk -F: '$1 == "pub" { primary = 1; next } $1 == "fpr" && primary { print $10; primary = 0 }' | sort)
+expected_fingerprints=$(printf '%s\n' "${fingerprints[@]}" | sort)
+
+if [[ -z $found_fingerprints || $found_fingerprints != "$expected_fingerprints" ]]; then
+  echo "The key at $key_url does not match the fingerprints of $name: not added." >&2
+  exit 1
+fi
+
+# apt reads binary keyrings named .gpg: armored keys are converted.
+if grep -q -- '-----BEGIN PGP PUBLIC KEY BLOCK-----' "$work_dir/key"; then
+  gpg --batch --dearmor <"$work_dir/key" >"$work_dir/keyring.gpg"
+else
+  cp "$work_dir/key" "$work_dir/keyring.gpg"
+fi
+
+{
+  grep -vE '^# (Key-URL|Key-Fingerprints|Replaces|Vendor-Default):' "$definition" | fill_placeholders
+  echo "Signed-By: $keyring"
+} >"$work_dir/source"
+
+# Globs in Replaces (PPA files named after the release) expand here.
+for pattern in "${replaced_files[@]}"; do
+  for replaced_file in $pattern; do
+    if [[ -e $replaced_file && $replaced_file != "$source_file" ]]; then
+      sudo rm -f "$replaced_file"
+    fi
+  done
+done
+
+sudo install -D -m 0644 "$work_dir/keyring.gpg" "$keyring"
+sudo install -D -m 0644 "$work_dir/source" "$source_file"
+
+if [[ -n $vendor_default ]]; then
+  echo 'repo_add_once="false"' | sudo tee "$vendor_default" >/dev/null
+fi
+
+if [[ -f $pin ]]; then
+  sudo install -D -m 0644 "$pin" "/etc/apt/preferences.d/$name"
+fi

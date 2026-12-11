@@ -1,0 +1,7 @@
+Package: *
+Pin: origin "mise.en.dev"
+Pin-Priority: -1
+
+Package: mise
+Pin: origin "mise.en.dev"
+Pin-Priority: 500

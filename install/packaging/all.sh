@@ -1,3 +1,4 @@
+run_logged $OMAKUB_INSTALL/packaging/sources.sh
 run_logged $OMAKUB_INSTALL/packaging/base.sh
 run_logged $OMAKUB_INSTALL/packaging/flathub.sh
 run_logged $OMAKUB_INSTALL/packaging/remove-snap.sh

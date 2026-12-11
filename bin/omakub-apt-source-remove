@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# omakub:summary=Remove a third-party apt source added with omakub-apt-source-add, with its key and pin.
+# omakub:args=<name>
+# omakub:examples=omakub-apt-source-remove vscode
+# omakub:requires-sudo=true
+# omakub:hidden=true
+
+OMAKUB_PATH="${OMAKUB_PATH:-$HOME/.local/share/omakub}"
+
+name="${1:?usage: omakub-apt-source-remove <name>}"
+definition="$OMAKUB_PATH/default/apt-sources/$name.sources"
+
+sudo rm -f \
+  "/etc/apt/sources.list.d/$name.sources" \
+  "/etc/apt/keyrings/$name.gpg" \
+  "/etc/apt/preferences.d/$name"
+
+# The Vendor-Default file written by omakub-apt-source-add.
+if [[ -f $definition ]]; then
+  vendor_default=$(sed -n 's/^# Vendor-Default: //p' "$definition")
+
+  if [[ -n $vendor_default ]]; then
+    sudo rm -f "$vendor_default"
+  fi
+fi

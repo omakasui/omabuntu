@@ -1,0 +1,7 @@
+Package: *
+Pin: origin "repository.spotify.com"
+Pin-Priority: -1
+
+Package: spotify-*
+Pin: origin "repository.spotify.com"
+Pin-Priority: 500
