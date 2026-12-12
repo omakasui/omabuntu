@@ -89,6 +89,8 @@ else
   EXEC_COMMAND="omakub-launch-webapp $(desktop_exec_quote "$APP_URL") $(desktop_exec_quote "$APP_NAME")"
 fi
 
+# A new home may not have the folder yet.
+mkdir -p "$HOME/.local/share/applications"
 DESKTOP_FILE="$HOME/.local/share/applications/$APP_NAME.desktop"
 
 cat >"$DESKTOP_FILE" <<EOF
