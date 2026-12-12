@@ -1,0 +1,46 @@
+#!/bin/bash
+
+# omakub:summary=Use Docker without sudo by adding your user to the docker group (root-equivalent!).
+# omakub:requires-sudo=true
+
+set -e
+
+if ! omakub-sudo-docker --configured; then
+  echo "Sudoless Docker is already enabled: $USER is in the docker group."
+  echo "To disable it again, run: omakub remove security sudoless-docker"
+  exit 0
+fi
+
+cat <<'WARNING'
+
+WARNING: sudoless Docker adds you to the 'docker' group.
+
+The Docker daemon runs as root, so the docker group is equivalent to root
+without a password. Any process running as your user could run, for example:
+
+    docker run -v /:/host alpine   # full read/write of the host, as root
+
+and take over the machine without a prompt. A single rogue script, dependency
+or plugin is enough. Without the group, Docker goes through sudo and the
+Docker TUI asks for your password.
+
+WARNING
+
+if ! gum confirm "Add $USER to the docker group?"; then
+  echo "No changes made: Docker still goes through sudo."
+  exit 0
+fi
+
+sudo usermod -aG docker "$USER"
+
+# Only a new session gets the group, reliably only after a reboot.
+omakub-state set reboot-required
+
+echo
+echo "Sudoless Docker enabled: it takes effect after a reboot."
+echo "To disable it again, run: omakub remove security sudoless-docker"
+echo
+
+if gum confirm "Reboot now?"; then
+  omakub-system reboot
+fi

@@ -7,20 +7,19 @@ gsettings set org.gnome.desktop.interface monospace-font-name 'CaskaydiaMono Ner
 # Reveal week numbers in the Gnome calendar
 gsettings set org.gnome.desktop.calendar show-weekdate true
 
-# Turn off ambient sensors for setting screen brightness (they rarely work well!)
+# No ambient light sensor for brightness.
 gsettings set org.gnome.settings-daemon.plugins.power ambient-enabled false
 
 # Use 6 fixed workspaces instead of dynamic mode
 gsettings set org.gnome.mutter dynamic-workspaces false
 gsettings set org.gnome.desktop.wm.preferences num-workspaces 6
 
-# Disable the hotkeys in the Dash to Dock extension (most likely culprit)
+# Dash to Dock hotkeys clash with ours.
 gsettings set org.gnome.shell.extensions.dash-to-dock hot-keys false
 
 # Disable the night light feature by default
 gsettings set org.gnome.settings-daemon.plugins.color night-light-enabled false
-# Set night light schedule to manual (so it doesn't turn on automatically)
-# If you want to enable night light automatically, you can set the from/to in settings
+# Manual schedule, so it never turns on by itself.
 gsettings set org.gnome.settings-daemon.plugins.color night-light-schedule-automatic false
 gsettings set org.gnome.settings-daemon.plugins.color night-light-schedule-from 0.0
 gsettings set org.gnome.settings-daemon.plugins.color night-light-schedule-to 0.0

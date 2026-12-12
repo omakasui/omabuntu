@@ -58,13 +58,7 @@ fi
 
 # NVim
 echo -e "\e[32m\nChange to omakub-nvim package\e[0m"
-if omakub-pkg-present omakub-nvim; then
-  omakub-pkg-add omakub-nvim
-else
-  omakub-pkg-add omakub-nvim
-  # Will trigger to overwrite configs or not to pickup new hot-reload themes
-  omakub-setup-nvim
-fi
+omakub-pkg-add omakub-nvim
 
 # Nautilus
 echo -e "\e[32m\nNautilus now handles all terminals...\e[0m"
@@ -78,7 +72,7 @@ fi
 omakub-pkg-add nautilus-open-any-terminal
 
 # Set the default terminal for the nautilus-open-any-terminal extension
-DEFAULT_TERMINAL=$(omakub-terminal-current)
+DEFAULT_TERMINAL=$(omakub-default-terminal)
 DEFAULT_TERMINAL=${DEFAULT_TERMINAL,,}
 
 gsettings set com.github.stunkymonkey.nautilus-open-any-terminal terminal "${DEFAULT_TERMINAL}"

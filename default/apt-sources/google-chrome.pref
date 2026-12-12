@@ -1,0 +1,7 @@
+Package: *
+Pin: origin "dl.google.com"
+Pin-Priority: -1
+
+Package: google-*
+Pin: origin "dl.google.com"
+Pin-Priority: 500

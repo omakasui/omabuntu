@@ -1,0 +1,23 @@
+#!/bin/bash
+
+# omakub:summary=Run apt-get as root, waiting for the package lock when another tool holds it.
+# omakub:args=<apt-get arguments...>
+# omakub:requires-sudo=true
+# omakub:hidden=true
+
+# Waits up to ten minutes for the dpkg lock, held after boot by unattended-upgrades
+# or GNOME Software. A system scope survives a systemd upgrade re-executing the
+# user manager.
+scope=()
+if [[ -d /run/systemd/system && ! -L /run/systemd/system ]]; then
+  scope=(systemd-run --scope --quiet --collect)
+fi
+
+# needrestart restarts the services it would otherwise ask about, as on Ubuntu.
+# sudo drops the caller's DEBIAN_FRONTEND: passed on when set.
+frontend=()
+if [[ -n ${DEBIAN_FRONTEND:-} ]]; then
+  frontend=("DEBIAN_FRONTEND=$DEBIAN_FRONTEND")
+fi
+
+exec sudo env NEEDRESTART_MODE=a "${frontend[@]}" "${scope[@]}" apt-get -o DPkg::Lock::Timeout=600 "$@"

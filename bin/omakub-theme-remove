@@ -18,10 +18,9 @@ else
 fi
 
 THEMES_DIR="$HOME/.config/omakub/themes"
-CURRENT_DIR="$HOME/.config/omakub/current"
+CURRENT_DIR="$HOME/.local/state/omakub/current"
 THEME_PATH="$THEMES_DIR/$THEME_NAME"
 
-# Ensure a theme was set
 if [[ -z $THEME_NAME ]]; then
   exit 1
 fi
@@ -37,5 +36,4 @@ if [[ ! -d $THEME_PATH ]]; then
   exit 1
 fi
 
-# Now remove the theme directory for THEME_NAME
 rm -rf "$THEME_PATH"

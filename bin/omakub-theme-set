@@ -9,21 +9,19 @@ if [[ -z $1 ]]; then
   exit 1
 fi
 
-CURRENT_THEME_PATH="$HOME/.config/omakub/current/theme"
-NEXT_THEME_PATH="$HOME/.config/omakub/current/next-theme"
+omakub-state-setup >/dev/null
+
+CURRENT_THEME_PATH="$HOME/.local/state/omakub/current/theme"
+NEXT_THEME_PATH="$HOME/.local/state/omakub/current/next-theme"
 USER_THEMES_PATH="$HOME/.config/omakub/themes"
 OMAKUB_THEMES_PATH="$OMAKUB_PATH/themes"
 
 THEME_NAME=$(echo "$1" | sed -E 's/<[^>]+>//g' | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
 THEME_PATH="$THEMES_DIR/$THEME_NAME"
 
-# A theme cloned from git (omakub theme install) holds whatever its author
-# pushed. What the product loads as code stays out: terminal configs name the
-# program the terminal launches, bash sources gum.env, Neovim loads *.lua, and
-# vscode.json names an extension to install. Symlinks stay out too: they point
-# wherever the author chose. The templates generate what is left out. A theme
-# written by hand in the same folder, without .git, is the user's own and is
-# copied whole.
+# From a theme cloned from git, files the product runs as code (terminal configs,
+# gum.env, *.lua, vscode.json) and symlinks are left out: the templates generate
+# them. A theme without .git is the user's own and is copied whole.
 INSTALLED_THEME_DENIED=(alacritty.toml kitty.conf ghostty.conf gum.env vscode.json)
 
 is_denied_installed_file() {
@@ -79,17 +77,16 @@ stage_installed_theme() {
   fi
 }
 
-# Check if the theme entered exists
 if [[ ! -d $OMAKUB_THEMES_PATH/$THEME_NAME ]] && [[ ! -d $USER_THEMES_PATH/$THEME_NAME ]]; then
   echo "Theme '$THEME_NAME' does not exist"
   exit 1
 fi
 
-# Setup clean next theme directory (for atomic theme config swapping)
+# Built in a separate folder, then swapped in.
 rm -rf "$NEXT_THEME_PATH"
 mkdir -p "$NEXT_THEME_PATH"
 
-# Copy official theme first, then overlay user customizations on top
+# The official theme, then the user's customizations on top.
 cp -r "$OMAKUB_THEMES_PATH/$THEME_NAME/"* "$NEXT_THEME_PATH/" 2>/dev/null
 if [[ -d $USER_THEMES_PATH/$THEME_NAME/.git ]]; then
   stage_installed_theme "$USER_THEMES_PATH/$THEME_NAME" "$NEXT_THEME_PATH"
@@ -97,37 +94,42 @@ else
   cp -r "$USER_THEMES_PATH/$THEME_NAME/"* "$NEXT_THEME_PATH/" 2>/dev/null
 fi
 
-# Generate colors.toml from alacritty.toml if theme is missing colors.toml
 if [[ ! -f $NEXT_THEME_PATH/colors.toml && -f $NEXT_THEME_PATH/alacritty.toml ]]; then
   omakub-theme-colors-from-alacritty "$NEXT_THEME_PATH"
 fi
 
-# Generate dynamic configs
 omakub-theme-set-templates
 
-# Swap next theme in as current
 rm -rf "$CURRENT_THEME_PATH"
 mv "$NEXT_THEME_PATH" "$CURRENT_THEME_PATH"
 
-# Store theme name for reference
-echo "$THEME_NAME" > "$HOME/.config/omakub/current/theme.name"
+echo "$THEME_NAME" > "$HOME/.local/state/omakub/current/theme.name"
 
-# Change background with theme
+# Apps that pick a theme by name read "current" from their own folder.
+# A real file there is the user's own theme: leave it alone.
+link_app_theme() {
+  local theme_file="$1"
+  local app_link="$2"
+
+  if [[ -e $app_link && ! -L $app_link ]]; then
+    return 0
+  fi
+
+  mkdir -p "$(dirname "$app_link")"
+  ln -snf "$CURRENT_THEME_PATH/$theme_file" "$app_link"
+}
+
+link_app_theme btop.theme "$HOME/.config/btop/themes/current.theme"
+
 if [[ $OMAKUB_THEME_SKIP_BACKGROUND != "1" ]]; then
   omakub-theme-bg-next
 fi
 
-# Restart components to apply new theme
 omakub-restart-btop
 omakub-restart-terminal
-omakub-restart-zellij
 omakub-restart-opencode
 
-# Change app specific themes
 omakub-theme-set-gnome
-omakub-theme-set-gnome-extensions
 omakub-theme-set-vscode
-omakub-theme-set-obsidian
 
-# Call hook on theme set
 omakub-hook theme-set "$THEME_NAME" >/dev/null

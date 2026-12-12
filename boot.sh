@@ -25,10 +25,8 @@ if ! command -v git &>/dev/null; then
   exit 1
 fi
 
-# Use custom repo if specified, otherwise use default
 OMAKUB_REPO="${OMAKUB_REPO:-omakasui/omabuntu}"
 
-# Use custom brand if specified, otherwise use default
 OMAKUB_BRAND="${OMAKUB_BRAND:-Omabuntu}"
 
 echo -e "\nCloning $OMAKUB_BRAND from: https://github.com/${OMAKUB_REPO}.git"
@@ -38,7 +36,6 @@ if ! git clone https://github.com/$OMAKUB_REPO.git ~/.local/share/omakub >/dev/n
   exit 1
 fi
 
-# Use custom branch if instructed, otherwise default to main
 OMAKUB_REF="${OMAKUB_REF:-main}"
 echo -e "\e[32mUsing branch: $OMAKUB_REF\e[0m"
 cd ~/.local/share/omakub
@@ -48,9 +45,10 @@ if ! git fetch origin "${OMAKUB_REF}" || ! git checkout "${OMAKUB_REF}"; then
 fi
 cd -
 
-# Set channel based on branch: dev and the release candidate (rc) use the dev
-# packages, everything else uses stable.
-if [[ $OMAKUB_REF == "dev" || $OMAKUB_REF == "rc" ]]; then
+# dev and rc use the dev packages, other branches stable; OMAKUB_CHANNEL wins.
+if [[ -n ${OMAKUB_CHANNEL:-} ]]; then
+  export OMAKUB_CHANNEL
+elif [[ $OMAKUB_REF == "dev" || $OMAKUB_REF == "rc" ]]; then
   export OMAKUB_CHANNEL=dev
 else
   export OMAKUB_CHANNEL=stable

@@ -1,0 +1,9 @@
+# Visual Studio Code
+# Key-URL: https://packages.microsoft.com/keys/microsoft.asc
+# Key-Fingerprints: BC528686B50D79E339D3721CEB3E94ADBE1229CF
+# Replaces: /etc/apt/sources.list.d/vscode.list /etc/apt/keyrings/packages.microsoft.gpg
+Types: deb
+URIs: https://packages.microsoft.com/repos/code
+Suites: stable
+Components: main
+Architectures: amd64 arm64 armhf

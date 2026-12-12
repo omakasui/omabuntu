@@ -2,13 +2,11 @@
 
 # omakub:summary=Set the Plymouth boot theme colors and logo
 # omakub:args=<background-hex> <text-hex> <path-to-logo.png>
-# omakub:examples=omakub plymouth set '#1d2021' '#ebdbb2' ~/.config/omakub/current/theme/plymouth/logo.png
+# omakub:examples=omakub plymouth set '#1d2021' '#ebdbb2' ~/.local/state/omakub/current/theme/plymouth/logo.png
 # omakub:requires-sudo=true
 
-# Configure the Plymouth boot theme with a custom background color, text color, and logo.
-# Stages the change in a temp dir, then commits the staged files to /usr/share and
-# rebuilds the initramfs. Also syncs the GDM3 login screen with the same colors
-# and logo for visual consistency.
+# Stages the theme in a temporary folder, installs it and rebuilds the initramfs;
+# the login screen gets the same colors and logo.
 
 if [[ $# -ne 3 ]]; then
   echo "Usage: omakub-plymouth-set <background-hex> <text-hex> <path-to-logo.png>" >&2
@@ -36,7 +34,7 @@ fi
 
 # Omabuntu leaves Plymouth alone on LVM, where it may break encrypted boot:
 # keep only the login screen in sync.
-if [[ -f /etc/fstab ]] && grep -Pq '/dev/(mapper/|disk/by-id/dm)' /etc/fstab; then
+if omakub-system-lvm; then
   echo "LVM detected: the boot screen stays as it is, only the login screen changes."
   exec omakub-gdm-set "#$bg_hex" "$logo_path"
 fi
@@ -49,7 +47,7 @@ theme_dir="/usr/share/plymouth/themes/omakub"
 staging_dir=$(mktemp -d)
 trap 'rm -rf "$staging_dir"' EXIT
 
-find ~/.local/share/omakub/default/plymouth -maxdepth 1 -type f -exec cp -t "$staging_dir/" {} +
+find "$OMAKUB_PATH/default/plymouth" -maxdepth 1 -type f -exec cp -t "$staging_dir/" {} +
 cp "$logo_path" "$staging_dir/logo.png"
 
 sed -i \
@@ -68,5 +66,4 @@ sudo update-alternatives --install /usr/share/plymouth/themes/default.plymouth d
 sudo update-alternatives --set default.plymouth /usr/share/plymouth/themes/omakub/omakub.plymouth
 sudo update-initramfs -u
 
-# Sync the GDM3 login screen with the same colors and logo for visual consistency.
 omakub-gdm-set "#$bg_hex" "$logo_path"

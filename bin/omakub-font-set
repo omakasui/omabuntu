@@ -6,31 +6,22 @@
 
 font_name="$1"
 
-if [[ -n $font_name && $font_name != "CNCLD" ]]; then
-  if fc-list | grep -iq "$font_name"; then
-    if [[ -f ~/.config/alacritty/alacritty.toml ]]; then
-      sed -i "s/family = \".*\"/family = \"$font_name\"/g" ~/.config/alacritty/alacritty.toml
-    fi
-
-    if [[ -f ~/.config/kitty/kitty.conf ]]; then
-      sed -i "s/^font_family .*/font_family $font_name/g" ~/.config/kitty/kitty.conf
-      pkill -USR1 kitty
-    fi
-
-    if [[ -f ~/.config/ghostty/config ]]; then
-      sed -i "s/font-family = \".*\"/font-family = \"$font_name\"/g" ~/.config/ghostty/config
-      pkill -SIGUSR2 ghostty
-    fi
-
-    if pgrep -x ghostty; then
-      omakub-notification-send -g "" -u low "You must restart Ghostty to see font change"
-    fi
-
-    omakub-hook font-set "$font_name"
-  else
-    echo "Font '$font_name' not found."
-    exit 1
-  fi
-else
+if [[ -z $font_name || $font_name == "CNCLD" ]]; then
   echo "Usage: omakub-font-set <font-name>"
+  exit 0
 fi
+
+if ! fc-list | grep -Fqi -- "$font_name"; then
+  echo "Font '$font_name' not found."
+  exit 1
+fi
+
+mkdir -p ~/.local/state/omakub/current/font
+echo "$font_name" >~/.local/state/omakub/current/font/name
+omakub-font-apply
+
+if pgrep -x ghostty >/dev/null; then
+  omakub-notification-send -g "" -u low "You must restart Ghostty to see font change"
+fi
+
+omakub-hook font-set "$font_name"

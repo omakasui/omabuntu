@@ -1,42 +1,43 @@
 #!/bin/bash
 
 # omakub:summary=Remove web app desktop launchers.
-# omakub:args=[name...]
+# omakub:args=[--all | name...]
+# omakub:examples=omakub webapp remove | omakub webapp remove WhatsApp | omakub webapp remove --all
 
 set -e
 
-ICON_DIR="$HOME/.local/share/applications/icons"
-DESKTOP_DIR="$HOME/.local/share/applications/"
+ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
+DESKTOP_DIR="$HOME/.local/share/applications"
 
-if (( $# == 0 )); then
-  # Find all web apps
+# Web apps are launchers marked by omakub-webapp-install.
+installed_web_apps() {
+  local file
+
   while IFS= read -r -d '' file; do
-    if grep -q '^Exec=.*omakub-launch-webapp.*' "$file"; then
-      WEB_APPS+=("$(basename "${file%.desktop}")")
+    if grep -qx 'X-Omakub-WebApp=true' "$file"; then
+      basename "${file%.desktop}"
     fi
-  done < <(find "$DESKTOP_DIR" -name '*.desktop' -print0)
+  done < <(find "$DESKTOP_DIR" -maxdepth 1 -name '*.desktop' -print0 2>/dev/null) | sort
+}
 
-  if ((${#WEB_APPS[@]})); then
-    IFS=$'\n' SORTED_WEB_APPS=($(sort <<<"${WEB_APPS[*]}"))
-    unset IFS
-    APP_NAMES_STRING=$(gum choose --no-limit --header "Select web app to remove..." --selected-prefix="✗ " "${SORTED_WEB_APPS[@]}")
-    # Convert newline-separated string to array
-    APP_NAMES=()
-    while IFS= read -r line; do
-      [[ -n $line ]] && APP_NAMES+=("$line")
-    done <<< "$APP_NAMES_STRING"
-  else
+if [[ $1 == "--all" ]]; then
+  mapfile -t APP_NAMES < <(installed_web_apps)
+elif (($# == 0)); then
+  mapfile -t WEB_APPS < <(installed_web_apps)
+
+  if ((${#WEB_APPS[@]} == 0)); then
     echo "No web apps to remove."
     exit 1
   fi
+
+  mapfile -t APP_NAMES < <(gum choose --no-limit --header "Select web app to remove..." --selected-prefix="✗ " "${WEB_APPS[@]}")
 else
-  # Use array to preserve spaces in app names
   APP_NAMES=("$@")
 fi
 
-if (( ${#APP_NAMES[@]} == 0 )); then
-  echo "You must select at least one web app to remove."
-  exit 1
+if ((${#APP_NAMES[@]} == 0)); then
+  echo "No web apps selected."
+  exit 0
 fi
 
 for APP_NAME in "${APP_NAMES[@]}"; do
@@ -56,4 +57,5 @@ for APP_NAME in "${APP_NAMES[@]}"; do
   echo "Removed $APP_NAME"
 done
 
+update-desktop-database "$DESKTOP_DIR" &>/dev/null || true
 omakub-restart-walker

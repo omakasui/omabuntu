@@ -25,11 +25,17 @@ kitty) desktop_id="kitty.desktop"; name="Kitty"; glyph="" ;;
   ;;
 esac
 
+# TERMINAL stays xdg-terminal-exec: this list picks the terminal. In home the
+# generic list wins over the system's lists; a desktop's list in home would win
+# over it, so those go.
 mkdir -p ~/.config
-cat >~/.config/ubuntu-xdg-terminals.list <<EOF
+rm -f ~/.config/{ubuntu,gnome,GNOME}-xdg-terminals.list
+cat >~/.config/xdg-terminals.list <<EOF
 # Terminal emulator preference order for xdg-terminal-exec
 # The first found and valid terminal will be used
 $desktop_id
 EOF
+
+omakub-gnome-nautilus-set-terminal "$1"
 
 omakub-notification-send -g "$glyph" -u low "$name is now the default terminal" "You may need to restart your terminal for changes to take effect"

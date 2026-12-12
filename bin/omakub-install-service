@@ -1,0 +1,32 @@
+#!/bin/bash
+
+# omakub:summary=Install a service app offered by the Omabuntu menu.
+# omakub:args=<bitwarden|dropbox|spotify>
+# omakub:examples=omakub install service spotify
+# omakub:requires-sudo=true
+
+case $1 in
+bitwarden)
+  echo "Installing Bitwarden..."
+  omakub-pkg-add bitwarden
+  ;;
+dropbox)
+  echo "Installing Dropbox..."
+  omakub-pkg-add nautilus-dropbox
+  ;;
+spotify)
+  echo "Installing Spotify..."
+  omakub-apt-source-add spotify || exit 1
+  omakub-apt update
+  omakub-pkg-add spotify-client
+
+  # The package keeps its launcher outside the applications folder.
+  if [[ ! -f /usr/share/applications/spotify.desktop ]]; then
+    sudo ln -s /usr/share/spotify/spotify.desktop /usr/share/applications/spotify.desktop
+  fi
+  ;;
+*)
+  echo "Usage: omakub-install-service <bitwarden|dropbox|spotify>" >&2
+  exit 1
+  ;;
+esac

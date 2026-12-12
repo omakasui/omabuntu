@@ -1,0 +1,39 @@
+#!/bin/bash
+
+# omakub:summary=Remove an editor installed from the Omabuntu menu; EDITOR falls back to Neovim if it was the default.
+# omakub:args=<vscode|zed|emacs>
+# omakub:examples=omakub remove editor zed
+# omakub:requires-sudo=true
+
+# omakub-default-editor writes EDITOR into ~/.bashrc.
+unset_default_editor() {
+  local editor="$1"
+
+  if [[ -f $HOME/.bashrc ]] && grep -qx "export EDITOR=$editor" "$HOME/.bashrc"; then
+    omakub-env-remove EDITOR >/dev/null
+  fi
+}
+
+case $1 in
+vscode)
+  echo "Removing VSCode..."
+  unset_default_editor code
+  omakub-pkg-drop code
+  omakub-apt-source-remove vscode
+  ;;
+zed)
+  echo "Removing Zed..."
+  unset_default_editor zeditor
+  omakub-pkg-drop zed
+  ;;
+emacs)
+  echo "Removing Doom Emacs..."
+  unset_default_editor emacs
+  omakub-pkg-drop emacs emacs-gtk
+  rm -rf ~/.config/emacs ~/.emacs.d ~/.config/doom
+  ;;
+*)
+  echo "Usage: omakub-remove-editor <vscode|zed|emacs>"
+  exit 1
+  ;;
+esac

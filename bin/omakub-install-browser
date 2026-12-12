@@ -3,72 +3,54 @@
 # omakub:summary=Install a supported browser
 # omakub:args=<chrome|brave|edge|firefox|zen>
 # omakub:examples=omakub install browser firefox | omakub install browser brave
+# omakub:requires-sudo=true
 
-setup_policy_directory() {
-  sudo mkdir -p "$1"
-}
+# Installs a browser from its vendor's apt source.
+install_from_source() {
+  local source="$1"
+  local package="$2"
 
-announce_browser_installed() {
-  echo ""
-  echo "$1 browser installed. Make it the default via Setup > Defaults > Browser."
-}
-
-copy_chromium_flags() {
-  mkdir -p ~/.config
-  cp -f "${OMAKUB_PATH:-$HOME/.local/share/omakub}/config/chromium-flags.conf" "$1"
-}
-
-setup_firefox_preferences() {
-  local distribution_dir="$1"
-
-  setup_policy_directory "$distribution_dir"
-  sudo cp -f "$OMAKUB_PATH/default/firefox/policies.json" "$distribution_dir/policies.json"
-}
-
-setup_firefox_wayland() {
-  mkdir -p ~/.config/environment.d
-  echo "MOZ_ENABLE_WAYLAND=1" > ~/.config/environment.d/omakub-firefox-wayland.conf
+  omakub-apt-source-add "$source" || exit 1
+  omakub-apt update
+  omakub-pkg-add "$package" || exit 1
 }
 
 case $1 in
 chrome)
-  omakub-install-browser-chrome || exit 1
-
-  setup_policy_directory /etc/opt/chrome/policies/managed
-  copy_chromium_flags ~/.config/chrome-flags.conf
-  announce_browser_installed "Chrome"
+  echo "Installing Google Chrome..."
+  install_from_source google-chrome google-chrome-stable
+  name="Chrome"
   ;;
 edge)
-  omakub-install-browser-edge || exit 1
-
-  setup_policy_directory /etc/opt/edge/policies/managed
-  copy_chromium_flags ~/.config/microsoft-edge-stable-flags.conf
-  announce_browser_installed "Edge"
+  echo "Installing Microsoft Edge..."
+  install_from_source microsoft-edge microsoft-edge-stable
+  name="Edge"
   ;;
 brave)
-  omakub-install-browser-brave || exit 1
-
-  setup_policy_directory /etc/brave/policies/managed
-  copy_chromium_flags ~/.config/brave-flags.conf
-  announce_browser_installed "Brave"
+  echo "Installing Brave..."
+  install_from_source brave-browser brave-browser
+  name="Brave"
   ;;
 firefox)
-  omakub-install-browser-firefox || exit 1
-
-  setup_firefox_preferences /usr/lib/firefox/distribution
-  setup_firefox_wayland
-  announce_browser_installed "Firefox"
+  # The Mozilla team PPA, pinned above the snap transition package of Ubuntu.
+  # The policies come from omakub-base, in /etc/firefox/policies.
+  echo "Installing Firefox..."
+  install_from_source mozillateam firefox
+  name="Firefox"
   ;;
 zen)
   echo "Installing Zen..."
   omakub-pkg-add zen-browser || exit 1
 
-  setup_firefox_preferences /opt/zen-browser/distribution
-  setup_firefox_wayland
-  announce_browser_installed "Zen"
+  # Zen reads policies from its own folder: the same ones as Firefox.
+  sudo install -D -m 0644 /etc/firefox/policies/policies.json /opt/zen-browser/distribution/policies.json
+  name="Zen"
   ;;
 *)
-  echo "Usage: omakub-install-browser <chrome|brave|edge|firefox|zen>"
+  echo "Usage: omakub-install-browser <chrome|brave|edge|firefox|zen>" >&2
   exit 1
   ;;
 esac
+
+echo ""
+echo "$name browser installed. Make it the default via Setup > Defaults > Browser."

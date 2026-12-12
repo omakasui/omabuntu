@@ -1,0 +1,24 @@
+#!/bin/bash
+
+# omakub:summary=Remove the Ollama service and all installed models.
+# omakub:requires-sudo=true
+
+echo "Removing Ollama..."
+
+sudo systemctl stop ollama
+sudo systemctl disable ollama
+sudo rm -f /etc/systemd/system/ollama.service
+sudo systemctl daemon-reload
+
+ollama_path=$(command -v ollama)
+
+if [[ -n $ollama_path ]]; then
+  sudo rm -f "$ollama_path"
+fi
+
+# The install script puts the GPU libraries here.
+sudo rm -rf /usr/local/lib/ollama
+
+sudo rm -rf /usr/share/ollama
+sudo userdel ollama
+sudo groupdel ollama

@@ -13,12 +13,12 @@ remove_php() {
   echo -e "Removing PHP...\n"
   mapfile -t php_packages < <(dpkg-query -W -f='${binary:Package}\n' 'php-*' 2>/dev/null || true)
   if ((${#php_packages[@]})); then
-    sudo apt-get remove -y php "${php_packages[@]}" composer
+    omakub-apt remove -y php "${php_packages[@]}" composer
   else
-    sudo apt-get remove -y php composer
+    omakub-apt remove -y php composer
   fi
   sudo rm -f /usr/local/bin/composer
-  sudo apt-get autoremove -y
+  omakub-apt autoremove -y
 }
 
 case "$1" in
@@ -93,7 +93,7 @@ ocaml)
   ;;
 clojure)
   echo -e "Removing Clojure...\n"
-  sudo apt-get remove -y rlwrap
+  omakub-apt remove -y rlwrap
   mise uninstall clojure --all
   mise rm -g clojure
   ;;

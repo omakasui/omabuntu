@@ -17,7 +17,7 @@ restart_services() {
 if (( EUID == 0 )); then
   SCRIPT_OWNER=$(stat -c '%U' "$0")
   USER_UID=$(id -u "$SCRIPT_OWNER")
-  systemd-run --uid="$SCRIPT_OWNER" --setenv=XDG_RUNTIME_DIR="/run/user/$USER_UID" \
+  systemd-run --quiet --uid="$SCRIPT_OWNER" --setenv=XDG_RUNTIME_DIR="/run/user/$USER_UID" \
     bash -c "$(declare -f restart_services); restart_services"
 else
   restart_services

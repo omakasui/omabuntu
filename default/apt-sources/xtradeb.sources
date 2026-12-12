@@ -1,0 +1,8 @@
+# Chromium from the XtraDeb PPA, in place of the snap
+# Key-URL: https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x5301FA4FD93244FBC6F6149982BB6851C64F6880
+# Key-Fingerprints: 5301FA4FD93244FBC6F6149982BB6851C64F6880
+# Replaces: /etc/apt/sources.list.d/xtradeb-ubuntu-apps-*.sources /etc/apt/sources.list.d/xtradeb-ubuntu-apps-*.list /etc/apt/trusted.gpg.d/xtradeb-ubuntu-apps.gpg /etc/apt/preferences.d/chromium-xtradeb
+Types: deb
+URIs: https://ppa.launchpadcontent.net/xtradeb/apps/ubuntu
+Suites: {codename}
+Components: main

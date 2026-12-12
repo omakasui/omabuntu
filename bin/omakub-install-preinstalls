@@ -1,0 +1,23 @@
+#!/bin/bash
+
+# omakub:summary=Restore the preinstalled Omabuntu applications (web apps, TUIs, and selected packages).
+# omakub:requires-sudo=true
+
+OMAKUB_PATH="${OMAKUB_PATH:-$HOME/.local/share/omakub}"
+packaging="$OMAKUB_PATH/install/packaging"
+
+if gum confirm "Restore the preinstalled web apps, TUI wrappers, and desktop applications?"; then
+  echo -e "Restoring preinstalled Omabuntu applications...\n"
+
+  # Icons first: the TUIs point at files in the icon folder.
+  bash "$packaging/icons.sh"
+  bash "$packaging/webapps.sh"
+  bash "$packaging/tuis.sh"
+  bash "$packaging/npm.sh"
+
+  # Same packages as omakub-remove-preinstalls.
+  omakub-pkg-add \
+    libreoffice \
+    pinta \
+    lazydocker
+fi
