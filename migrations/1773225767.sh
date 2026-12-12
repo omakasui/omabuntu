@@ -8,15 +8,12 @@ if [[ -f /etc/apt/sources.list.d/omakasui.list ]]; then
   sudo rm -f /etc/apt/sources.list.d/omakasui.list
 fi
 
-curl -fsSL https://keyrings.omakasui.org/omakasui-packages.gpg.key \
-  | gpg --dearmor \
-  | sudo tee /usr/share/keyrings/omakasui-packages.gpg > /dev/null
-
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/omakasui-packages.gpg] \
-  https://packages.omakasui.org $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") main" \
-  | sudo tee /etc/apt/sources.list.d/omakasui.list > /dev/null
-
-sudo apt update
+# The keyring packages ship the signing keys and sources of both archives.
+if [[ $(omakub-version-branch) == "dev" ]]; then
+  omakub-refresh-apt dev
+else
+  omakub-refresh-apt stable
+fi
 
 echo -e "\e[32m\nRefresh Omakasui packages\e[0m"
 
