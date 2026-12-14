@@ -1,5 +1,6 @@
-# Dynamic theme colors
-config-file = ?"~/.config/omakub/current/theme/ghostty.conf"
+# The font and the theme from Omabuntu: loaded after this file, they win.
+config-file = ?"~/.local/state/omakub/current/font/ghostty.conf"
+config-file = ?"~/.local/state/omakub/current/theme/ghostty.conf"
 
 # Font
 font-family = "CaskaydiaMono Nerd Font"

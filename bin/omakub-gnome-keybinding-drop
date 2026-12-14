@@ -7,16 +7,13 @@
 readonly BASE_SCHEMA="org.gnome.settings-daemon.plugins.media-keys"
 readonly CUSTOM_KB_PATH="/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings"
 
-# Get current custom keybindings
 CURRENT_BINDINGS=$(gsettings get "$BASE_SCHEMA" custom-keybindings)
 
-# Check if there are any keybindings
 if [[ $CURRENT_BINDINGS == "@as []" || $CURRENT_BINDINGS == "[]" ]]; then
   echo "No custom keybindings found."
   exit 1
 fi
 
-# Extract all custom indices
 INDICES=$(echo "$CURRENT_BINDINGS" | grep -oP 'custom\K[0-9]+' | sort -n)
 if [[ -z $INDICES ]]; then
   echo "No custom keybindings found."
@@ -26,7 +23,7 @@ fi
 SELECTED_INDICES=()
 
 if (( $# == 0 )); then
-  # Interactive mode - build array of keybindings with their details
+  # Without a name: pick from a list.
   KB_OPTIONS=()
 
   while IFS= read -r index; do
@@ -44,20 +41,16 @@ if (( $# == 0 )); then
     exit 1
   fi
 
-  # Sort by name
   IFS=$'\n' SORTED_OPTIONS=($(sort -t'|' -k2 <<<"${KB_OPTIONS[*]}"))
   unset IFS
 
-  # Format for display (remove index from display)
   DISPLAY_OPTIONS=()
   for option in "${SORTED_OPTIONS[@]}"; do
     DISPLAY_OPTIONS+=("${option#*|}")
   done
 
-  # Let user select
   SELECTED_STRING=$(gum choose --no-limit --header "Select keybindings to remove..." --selected-prefix="✗ " "${DISPLAY_OPTIONS[@]}")
 
-  # Extract indices from selected options
   while IFS= read -r line; do
     if [[ -n $line ]]; then
       for option in "${SORTED_OPTIONS[@]}"; do
@@ -69,7 +62,6 @@ if (( $# == 0 )); then
     fi
   done <<< "$SELECTED_STRING"
 else
-  # Search for keybindings by name
   SEARCH_NAME="$1"
 
   while IFS= read -r index; do
@@ -92,7 +84,6 @@ if (( ${#SELECTED_INDICES[@]} == 0 )); then
   exit 1
 fi
 
-# Remove selected keybindings
 for index in "${SELECTED_INDICES[@]}"; do
   SCHEMA_PATH="${BASE_SCHEMA}.custom-keybinding:${CUSTOM_KB_PATH}/custom${index}/"
   KB_NAME=$(gsettings get "$SCHEMA_PATH" name 2>/dev/null | tr -d "'")
@@ -104,7 +95,6 @@ for index in "${SELECTED_INDICES[@]}"; do
   echo "✗ Removed: $KB_NAME (custom${index})"
 done
 
-# Rebuild the custom-keybindings array without removed indices
 NEW_PATHS=()
 
 while IFS= read -r index; do
@@ -122,7 +112,6 @@ while IFS= read -r index; do
   fi
 done <<< "$INDICES"
 
-# Update the custom-keybindings array
 if (( ${#NEW_PATHS[@]} == 0 )); then
   gsettings set "$BASE_SCHEMA" custom-keybindings "[]"
 else

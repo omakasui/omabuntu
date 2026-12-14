@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# omakub:summary=Remove a service app installed from the Omabuntu menu.
+# omakub:args=<bitwarden|dropbox|spotify>
+# omakub:examples=omakub remove service dropbox
+# omakub:requires-sudo=true
+
+case $1 in
+bitwarden)
+  echo "Removing Bitwarden..."
+  omakub-pkg-drop bitwarden
+  ;;
+dropbox)
+  echo "Removing Dropbox..."
+  dropbox stop 2>/dev/null || true
+  omakub-pkg-drop nautilus-dropbox
+  # The daemon nautilus-dropbox downloaded; synced files in ~/Dropbox stay.
+  rm -rf ~/.dropbox-dist
+  ;;
+spotify)
+  echo "Removing Spotify..."
+  omakub-pkg-drop spotify-client
+  sudo rm -f /usr/share/applications/spotify.desktop
+  omakub-apt-source-remove spotify
+  ;;
+*)
+  echo "Usage: omakub-remove-service <bitwarden|dropbox|spotify>"
+  exit 1
+  ;;
+esac

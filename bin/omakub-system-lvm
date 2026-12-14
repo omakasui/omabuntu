@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# omakub:summary=Succeed when a filesystem in fstab sits on LVM or device mapper, where Omabuntu leaves Plymouth alone.
+
+[[ -f /etc/fstab ]] && grep -Pq '/dev/(mapper/|disk/by-id/dm)' /etc/fstab

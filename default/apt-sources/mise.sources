@@ -1,0 +1,8 @@
+# mise
+# Key-URL: https://mise.en.dev/gpg-key.pub
+# Key-Fingerprints: 24853EC9F655CE80B48E6C3A8B81C9D17413A06D
+# Replaces: /etc/apt/sources.list.d/mise.list /etc/apt/keyrings/mise-archive-keyring.asc /etc/apt/keyrings/mise-archive-keyring.gpg
+Types: deb
+URIs: https://mise.en.dev/deb
+Suites: stable
+Components: main

@@ -1,5 +1,0 @@
-#!/bin/bash
-
-# omakub:summary=Get the current terminal emulator in use.
-
-omakub-terminal-desktop-id | sed 's/\.desktop$//'

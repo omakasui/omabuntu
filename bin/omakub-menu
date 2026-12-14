@@ -157,7 +157,7 @@ show_style_menu() {
   case $(menu "Style" "󰸌  Theme\n󱣴  Plymouth\n  Font\n  Background\n  About") in
   *Theme*) show_theme_menu ;;
   *Plymouth*) omakub-launch-walker -m menus:omakubunlocks --width 800 --minheight 300 --maxheight 300 ;;
-  *Font*) show_font_menu ;;
+  *Font*) show_font_family_menu ;;
   *Background*) show_background_menu ;;
   *About*) show_about_menu ;;
   *) show_main_menu ;;
@@ -166,14 +166,6 @@ show_style_menu() {
 
 show_theme_menu() {
   omakub-launch-walker -m menus:omakubthemes --width 800 --minheight 300 --maxheight 300
-}
-
-show_font_menu() {
-  case $(menu "Font" "  Family\n󰧴  Size") in
-  *Family*) show_font_family_menu ;;
-  *Size*) present_terminal omakub-font-size-set ;;
-  *) show_main_menu ;;
-  esac
 }
 
 show_font_family_menu() {
@@ -199,44 +191,49 @@ show_about_menu() {
 }
 
 show_setup_menu() {
-  case $(menu "Setup" "󰤆  System Sleep\n  Folders\n  Keybindings\n󰓎  Defaults\n󰱔  DNS\n  Config") in
+  case $(menu "Setup" "󰤆  System Sleep\n󰓎  Defaults\n󰊢  Git\n󰱔  DNS\n  Config") in
   *System*) show_setup_system_menu ;;
-  *Folders*) show_setup_folders_menu ;;
-  *Keybindings*) show_setup_keybindings_menu ;;
   *Defaults*) show_setup_default_menu ;;
-  *DNS*) present_terminal omakub-setup-dns ;;
+  *Git*) present_terminal omakub-setup-git ;;
+  *DNS*) show_setup_dns_menu ;;
   *Config*) show_setup_config_menu ;;
   *) show_main_menu ;;
+  esac
+}
+
+show_setup_dns_menu() {
+  local provider=""
+
+  provider=$(menu "DNS" "Cloudflare\nGoogle\nDHCP\nCustom" "" "$(omakub-dns)")
+
+  case "$provider" in
+  Cloudflare | Google | DHCP | Custom) present_terminal "omakub-dns $provider" ;;
+  *) show_setup_menu ;;
   esac
 }
 
 show_setup_system_menu() {
   local options=""
 
- if omakub-toggle-enabled suspend-off; then
+  if omakub-toggle-enabled suspend-off; then
     options="$options󰒲  Enable Suspend"
   else
     options="$options󰒲  Disable Suspend"
   fi
 
+  # Offer the change the account's groups can still make.
+  if omakub-cmd-present docker; then
+    if omakub-sudo-docker --configured; then
+      options="$options\n  Enable Sudoless Docker"
+    else
+      options="$options\n  Disable Sudoless Docker"
+    fi
+  fi
+
   case $(menu "System" "$options") in
   *Suspend*) omakub-toggle-suspend ;;
-  *) show_setup_menu ;;
-  esac
-}
-
-show_setup_folders_menu() {
-  case $(menu "Folders" "󰮝  Add\n󰮞  Remove") in
-  *Add*) present_terminal omakub-gnome-grid-folder-add ;;
-  *Remove*) present_terminal omakub-gnome-grid-folder-drop ;;
-  *) show_setup_menu ;;
-  esac
-}
-
-show_setup_keybindings_menu() {
-  case $(menu "Keybindings" "   Add\n   Remove") in
-  *Add*) present_terminal omakub-gnome-keybinding-add ;;
-  *Remove*) present_terminal omakub-gnome-keybinding-drop ;;
+  *"Enable Sudoless Docker"*) present_terminal omakub-setup-security-sudoless-docker ;;
+  *"Disable Sudoless Docker"*) present_terminal omakub-remove-security-sudoless-docker ;;
   *) show_setup_menu ;;
   esac
 }
@@ -344,7 +341,7 @@ show_setup_config_menu() {
 }
 
 show_install_menu() {
-  case $(menu "Install" "  Package\n  Web App\n  TUI\n  Service\n  Browser\n  Utility\n  Style\n󰵮  Development\n  Editor\n  Terminal\n󱚤  AI\n  Gaming") in
+  case $(menu "Install" "  Package\n  Web App\n  TUI\n  Service\n  Browser\n  Utility\n  Style\n󰵮  Development\n  Editor\n  Terminal\n󱚤  AI\n󰏓  Preinstalls") in
   *Package*) terminal omakub-pkg-install ;;
   *Web*) present_terminal omakub-webapp-install ;;
   *TUI*) present_terminal omakub-tui-install ;;
@@ -356,25 +353,16 @@ show_install_menu() {
   *Editor*) show_install_editor_menu ;;
   *Terminal*) show_install_terminal_menu ;;
   *AI*) show_install_ai_menu ;;
-  *Gaming*) show_install_gaming_menu ;;
+  *Preinstalls*) present_terminal omakub-install-preinstalls ;;
   *) show_main_menu ;;
   esac
 }
 
 show_install_service_menu() {
-  case $(menu "Install" "  1password\n  Bitwarden\n  Discord\n  Dropbox\n  LibreOffice\n  LocalSend\n  ObsStudio\n  Obsidian\n  Signal\n  Spotify\n  Typora\n  Tailscale") in
-  *1password*) present_terminal omakub-install-1password ;;
-  *Bitwarden*) install "Bitwarden" "bitwarden" ;;
-  *Discord*) present_terminal omakub-install-discord ;;
-  *Dropbox*) install "Dropbox" "nautilus-dropbox" ;;
-  *LibreOffice*) install "LibreOffice" "libreoffice" ;;
-  *LocalSend*) install "LocalSend" "localsend" ;;
-  *ObsStudio*) install "ObsStudio" "obs-studio" ;;
-  *Obsidian*) install "Obsidian" "obsidian" ;;
-  *Signal*) present_terminal omakub-install-signal ;;
-  *Spotify*) present_terminal omakub-install-spotify ;;
-  *Typora*) present_terminal omakub-install-typora ;;
-  *Tailscale*) present_terminal omakub-install-tailscale ;;
+  case $(menu "Install" "  Bitwarden\n  Dropbox\n  Spotify") in
+  *Bitwarden*) present_terminal "omakub-install-service bitwarden" ;;
+  *Dropbox*) present_terminal "omakub-install-service dropbox" ;;
+  *Spotify*) present_terminal "omakub-install-service spotify" ;;
   *) show_install_menu ;;
   esac
 }
@@ -391,11 +379,10 @@ show_install_browser_menu() {
 }
 
 show_install_utility_menu() {
-  case $(menu "Install" "  Flameshot\n  Pinta\n  Starship\n  Xournalpp") in
+  case $(menu "Install" "  Flameshot\n  Pinta\n  Starship") in
   *Flameshot*) install "Flameshot" "flameshot" ;;
   *Pinta*) install "Pinta" "pinta" ;;
   *Starship*) install "Starship" "starship" ;;
-  *Xournalpp*) install "Xournalpp" "xournalpp" ;;
   *) show_install_menu ;;
   esac
 }
@@ -469,11 +456,10 @@ show_install_elixir_menu() {
 }
 
 show_install_editor_menu() {
-  case $(menu "Install" "  VSCode\n  Cursor\n  Zed\n  Emacs") in
-  *VSCode*) present_terminal omakub-install-vscode ;;
-  *Cursor*) present_terminal "omakub-install-cursor" ;;
-  *Zed*) install "Zed" "zed" ;;
-  *Emacs*) present_terminal "omakub-install-doom-emacs" ;;
+  case $(menu "Install" "  VSCode\n  Zed\n  Emacs") in
+  *VSCode*) present_terminal "omakub-install-editor vscode" ;;
+  *Zed*) present_terminal "omakub-install-editor zed" ;;
+  *Emacs*) present_terminal "omakub-install-editor emacs" ;;
   *) show_install_menu ;;
   esac
 }
@@ -489,32 +475,44 @@ show_install_terminal_menu() {
 
 show_install_ai_menu() {
   case $(menu "Install" "󱚤  Ollama") in
-  *Ollama*) present_terminal "omakub-install-ollama" ;;
-  *) show_install_menu ;;
-  esac
-}
-
-show_install_gaming_menu() {
-  case $(menu "Install" "  Steam\n  RetroArch\n󰍳  Minecraft") in
-  *Steam*) present_terminal "omakub-install-gaming-steam" ;;
-  *RetroArch*) present_terminal "omakub-install-gaming-retroarch" ;;
-  *Minecraft*) present_terminal "omakub-install-gaming-minecraft" ;;
+  *Ollama*) present_terminal "omakub-install-ai-ollama" ;;
   *) show_install_menu ;;
   esac
 }
 
 show_remove_menu() {
-  case $(menu "Remove" "  Package\n  Web App\n  TUI\n  Style\n  Browser\n󰵮  Development\n󱚤  AI\n  Gaming\n󰏓  Preinstalls") in
+  case $(menu "Remove" "  Package\n  Web App\n  TUI\n  Service\n  Browser\n  Utility\n  Style\n󰵮  Development\n  Editor\n  Terminal\n󱚤  AI\n󰏓  Preinstalls") in
   *Package*) terminal omakub-pkg-remove ;;
   *Web*) present_terminal omakub-webapp-remove ;;
   *TUI*) present_terminal omakub-tui-remove ;;
-  *Style*) show_remove_style_menu ;;
+  *Service*) show_remove_service_menu ;;
   *Browser*) show_remove_browser_menu ;;
+  *Utility*) show_remove_utility_menu ;;
+  *Style*) show_remove_style_menu ;;
   *Development*) show_remove_development_menu ;;
+  *Editor*) show_remove_editor_menu ;;
+  *Terminal*) show_remove_terminal_menu ;;
   *AI*) show_remove_ai_menu ;;
-  *Gaming*) show_remove_gaming_menu ;;
   *Preinstalls*) present_terminal omakub-remove-preinstalls ;;
   *) show_main_menu ;;
+  esac
+}
+
+show_remove_service_menu() {
+  case $(menu "Remove" "  Bitwarden\n  Dropbox\n  Spotify") in
+  *Bitwarden*) present_terminal "omakub-remove-service bitwarden" ;;
+  *Dropbox*) present_terminal "omakub-remove-service dropbox" ;;
+  *Spotify*) present_terminal "omakub-remove-service spotify" ;;
+  *) show_remove_menu ;;
+  esac
+}
+
+show_remove_utility_menu() {
+  case $(menu "Remove" "  Flameshot\n  Pinta\n  Starship") in
+  *Flameshot*) remove "Flameshot" "flameshot" ;;
+  *Pinta*) remove "Pinta" "pinta" ;;
+  *Starship*) remove "Starship" "starship" ;;
+  *) show_remove_menu ;;
   esac
 }
 
@@ -583,18 +581,26 @@ show_remove_elixir_menu() {
   esac
 }
 
-show_remove_ai_menu() {
-  case $(menu "Remove AI" "󱚤  Ollama") in
-  *Ollama*) present_terminal "omakub-remove-ollama" ;;
+show_remove_editor_menu() {
+  case $(menu "Remove" "  VSCode\n  Zed\n  Emacs") in
+  *VSCode*) present_terminal "omakub-remove-editor vscode" ;;
+  *Zed*) present_terminal "omakub-remove-editor zed" ;;
+  *Emacs*) present_terminal "omakub-remove-editor emacs" ;;
   *) show_remove_menu ;;
   esac
 }
 
-show_remove_gaming_menu() {
-  case $(menu "Remove Gaming" "  Steam\n  RetroArch\n󰍳  Minecraft") in
-  *Steam*) present_terminal "omakub-remove-gaming-steam" ;;
-  *RetroArch*) present_terminal "omakub-remove-gaming-retroarch" ;;
-  *Minecraft*) present_terminal "omakub-remove-gaming-minecraft" ;;
+show_remove_terminal_menu() {
+  case $(menu "Remove" "  Ghostty\n  Kitty") in
+  *Ghostty*) present_terminal "omakub-remove-terminal ghostty" ;;
+  *Kitty*) present_terminal "omakub-remove-terminal kitty" ;;
+  *) show_remove_menu ;;
+  esac
+}
+
+show_remove_ai_menu() {
+  case $(menu "Remove AI" "󱚤  Ollama") in
+  *Ollama*) present_terminal "omakub-remove-ai-ollama" ;;
   *) show_remove_menu ;;
   esac
 }
@@ -602,15 +608,15 @@ show_remove_gaming_menu() {
 show_update_menu() {
   local brand_name=$(omakub-branding-name)
 
-  case $(menu "Update" "󰟢  $brand_name\n󰔫  Channel\n  Config\n󰸌  Themes\n  Process\n󰇅  Hardware\n  Firmware\n  Password") in
+  case $(menu "Update" "󰟢  $brand_name\n󰔫  Channel\n  Config\n󰸌  Themes\n󰌧  Restart Walker\n󰇅  Restart Audio\n  Firmware\n  Password") in
   *$brand_name*) present_terminal omakub-update ;;
   *Channel*) show_update_channel_menu ;;
   *Config*) show_update_config_menu ;;
   *Themes*) present_terminal omakub-theme-update ;;
-  *Process*) show_update_process_menu ;;
-  *Hardware*) show_update_hardware_menu ;;
+  *Walker*) omakub-restart-walker ;;
+  *Audio*) present_terminal omakub-restart-audio ;;
   *Firmware*) present_terminal omakub-update-firmware ;;
-  *Password*) show_update_password_menu ;;
+  *Password*) present_terminal passwd ;;
   *) show_main_menu ;;
   esac
 }
@@ -637,27 +643,6 @@ show_update_config_menu() {
   esac
 }
 
-show_update_process_menu() {
-  case $(menu "Restart" "󰌧  Walker") in
-  *Walker*) omakub-restart-walker ;;
-  *) show_update_menu ;;
-  esac
-}
-
-show_update_hardware_menu() {
-  case $(menu "Restart" "  Audio") in
-  *Audio*) present_terminal omakub-restart-pipewire ;;
-  *) show_update_menu ;;
-  esac
-}
-
-show_update_password_menu() {
-  case $(menu "Update Password" "  User") in
-  *User*) present_terminal passwd ;;
-  *) show_update_menu ;;
-  esac
-}
-
 show_about() {
   omakub-launch-about
 }
@@ -665,14 +650,19 @@ show_about() {
 show_system_menu() {
   local options="󰌾  Lock"
   [[ ! -f ~/.local/state/omakub/toggles/suspend-off ]] && options="$options\n󰒲  Suspend"
-  options="$options\n󰌾  Logout\n󰜉  Restart\n󰐥  Shutdown"
+  options="$options\n󰌾  Logout\n󰜉  Restart"
+  if [[ $(busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager CanRebootToFirmwareSetup 2>/dev/null) == 's "yes"' ]]; then
+    options="$options\n  Firmware"
+  fi
+  options="$options\n󰐥  Shutdown"
 
   case $(menu "System" "$options") in
   *Lock*) omakub-system-lock ;;
   *Suspend*) systemctl suspend ;;
-  *Logout*) omakub-system-logout ;;
-  *Restart*) omakub-system-reboot ;;
-  *Shutdown*) omakub-system-shutdown ;;
+  *Logout*) omakub-system logout ;;
+  *Restart*) omakub-system reboot ;;
+  *Firmware*) omakub-system firmware ;;
+  *Shutdown*) omakub-system shutdown ;;
   *) back_to show_main_menu ;;
   esac
 }

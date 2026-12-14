@@ -1,0 +1,242 @@
+#!/bin/bash
+
+# omakub:summary=Check packages, apt sources, migrations, theme and font state, and the login screen.
+# omakub:examples=omakub doctor
+
+# Read-only: every problem comes with the command that fixes it.
+# Exits 1 when a check fails; warnings alone keep it at 0.
+# Messages name paths with ~ on purpose: they are shown, never expanded.
+# shellcheck disable=SC2088
+
+OMAKUB_PATH="${OMAKUB_PATH:-$HOME/.local/share/omakub}"
+STATE_DIR="$HOME/.local/state/omakub"
+MIGRATIONS_STATE_DIR="$STATE_DIR/migrations"
+LEGACY_CURRENT="$HOME/.config/omakub/current"
+
+failures=0
+warnings=0
+
+section() {
+  printf '\n\e[1m%s\e[0m\n' "$1"
+}
+
+pass() {
+  printf '  \e[32m✓\e[0m %s\n' "$1"
+}
+
+warn() {
+  printf '  \e[33m!\e[0m %s\n' "$1"
+  if [[ -n ${2:-} ]]; then
+    printf '      %s\n' "$2"
+  fi
+  warnings=$((warnings + 1))
+}
+
+fail() {
+  printf '  \e[31m✗\e[0m %s\n' "$1"
+  if [[ -n ${2:-} ]]; then
+    printf '      %s\n' "$2"
+  fi
+  failures=$((failures + 1))
+}
+
+package_installed() {
+  dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q "install ok installed"
+}
+
+check_packages() {
+  local audit=""
+
+  section "Packages"
+
+  audit=$(dpkg --audit 2>&1)
+  if [[ -z $audit ]]; then
+    pass "dpkg reports no half-installed packages"
+  else
+    fail "dpkg reports packages to fix" "sudo dpkg --configure -a"
+  fi
+
+  if apt-get -o Debug::NoLocking=true check >/dev/null 2>&1; then
+    pass "apt dependencies are consistent"
+  else
+    fail "apt reports broken dependencies" "sudo apt-get -f install"
+  fi
+
+  if package_installed omakub-settings; then
+    pass "omakub-settings is installed"
+  else
+    fail "omakub-settings is not installed: no system settings (file limits, fast shutdown, snap pin)" "omakub pkg add omakub-settings"
+  fi
+
+  if package_installed docker-ce && ! package_installed omakub-docker; then
+    warn "Docker is installed without omakub-docker (log limits, container DNS, start on demand)" "omakub pkg add omakub-docker"
+  fi
+}
+
+# The package channel follows the checkout's branch: main uses stable, rc and dev use dev.
+expected_channel() {
+  case "$(omakub-version-branch)" in
+  main | master) echo "stable" ;;
+  rc | dev) echo "dev" ;;
+  esac
+}
+
+check_apt_sources() {
+  local core_sources=/etc/apt/sources.list.d/omakasui-core.sources
+  local expected=""
+  local channel=""
+
+  section "APT sources"
+
+  if ! package_installed omakasui-archive-keyring || ! package_installed omakasui-core-archive-keyring; then
+    fail "the Omakasui keyring packages are not installed" "omakub-update-keyring"
+    return
+  fi
+
+  # Keyrings before 1.2 point the core source at the archive root, which is gone.
+  if grep -qs '^URIs:.*core\.omakasui\.org/omabuntu' "$core_sources"; then
+    pass "the core source points at the Omabuntu archive"
+  else
+    fail "the core source points at an archive path that no longer exists" "omakub-update-keyring --force && omakub-refresh-apt $(expected_channel)"
+  fi
+
+  expected=$(expected_channel)
+  channel=$(omakub-version-channel)
+  if [[ -z $expected || $channel == "$expected" ]]; then
+    pass "package channel: $channel"
+  else
+    warn "the $(omakub-version-branch) branch uses the $expected packages, but the sources follow $channel" "omakub-refresh-apt $expected"
+  fi
+}
+
+check_checkout() {
+  section "Checkout"
+
+  if git -C "$OMAKUB_PATH" diff --quiet 2>/dev/null && git -C "$OMAKUB_PATH" diff --cached --quiet 2>/dev/null; then
+    pass "~/.local/share/omakub has no local changes"
+  else
+    warn "~/.local/share/omakub has local changes: updates stash and reapply them, and they may conflict" \
+      "git -C ~/.local/share/omakub status"
+  fi
+}
+
+check_migrations() {
+  local file=""
+  local name=""
+  local pending=()
+  local skipped=()
+
+  section "Migrations"
+
+  for file in "$OMAKUB_PATH"/migrations/*.sh; do
+    name=$(basename "$file")
+
+    if [[ -f $MIGRATIONS_STATE_DIR/skipped/$name ]]; then
+      skipped+=("${name%.sh}")
+    elif [[ ! -f $MIGRATIONS_STATE_DIR/$name ]]; then
+      pending+=("${name%.sh}")
+    fi
+  done
+
+  if ((${#pending[@]} == 0)); then
+    pass "no pending migrations"
+  else
+    fail "${#pending[@]} pending migrations: ${pending[*]}" "omakub-migrate"
+  fi
+
+  for name in "${skipped[@]}"; do
+    warn "migration $name was skipped after it failed" \
+      "rm ~/.local/state/omakub/migrations/skipped/$name.sh && omakub-migrate"
+  done
+}
+
+check_state() {
+  local terminal_config=""
+  local font_file=""
+
+  section "Theme and font"
+
+  if [[ -d $STATE_DIR/current/theme ]]; then
+    pass "current theme in ~/.local/state/omakub/current"
+  else
+    fail "no current theme in ~/.local/state/omakub/current" "omakub-state-setup"
+  fi
+
+  if [[ -L $LEGACY_CURRENT && $(readlink "$LEGACY_CURRENT") == "$STATE_DIR/current" ]]; then
+    pass "~/.config/omakub/current links to the state folder"
+  else
+    fail "~/.config/omakub/current is not the link to the state folder" "omakub-state-setup"
+  fi
+
+  # Each terminal config, when present, must load the font file omakub-font-set writes.
+  for terminal_config in alacritty/alacritty.toml:alacritty.toml kitty/kitty.conf:kitty.conf ghostty/config:ghostty.conf; do
+    font_file=${terminal_config#*:}
+    terminal_config="$HOME/.config/${terminal_config%%:*}"
+
+    [[ -f $terminal_config ]] || continue
+
+    if grep -qF "current/font/$font_file" "$terminal_config"; then
+      pass "${terminal_config/#$HOME/\~} loads the Omabuntu font"
+    else
+      warn "${terminal_config/#$HOME/\~} does not load the font file: omakub font set leaves it as it is" \
+        "load ~/.local/state/omakub/current/font/$font_file from it, or omakub refresh config ${terminal_config#"$HOME/.config/"} (keeps a backup)"
+    fi
+  done
+}
+
+check_docker() {
+  package_installed docker-ce || return 0
+
+  section "Docker"
+
+  if omakub-sudo-docker --configured; then
+    pass "Docker goes through sudo and polkit"
+  else
+    warn "$USER is in the docker group: root-equivalent without a password" "omakub-remove-security-sudoless-docker"
+  fi
+}
+
+check_login() {
+  [[ -f /etc/dconf/db/gdm.d/96-omakub-theme ]] || return 0
+
+  section "Login screen"
+
+  # The greeter's dconf profile is named after the GDM user (see omakub-gdm-profile).
+  local gdm_user=""
+  gdm_user=$(getent passwd gdm Debian-gdm | head -1 | cut -d: -f1)
+
+  if grep -qsx "system-db:gdm" "/etc/dconf/profile/$gdm_user"; then
+    pass "the GDM greeter reads the Omabuntu settings"
+  else
+    fail "the GDM dconf profile skips the gdm system database: the login screen shows the distro defaults" "omakub-gdm-profile && sudo dconf update"
+  fi
+
+  if grep -qs "/usr/share/pixmaps/omakub/" /etc/gdm3/greeter.dconf-defaults; then
+    warn "/etc/gdm3/greeter.dconf-defaults still holds the 1.x copy, which stops gdm3 upgrades with a question" \
+      "sudo cp /usr/share/gdm/greeter.dconf-defaults /etc/gdm3/greeter.dconf-defaults"
+  fi
+}
+
+check_restart() {
+  if [[ -f $STATE_DIR/reboot-required || -f /var/run/reboot-required ]]; then
+    section "Restart"
+    warn "an update asked for a reboot that has not happened yet" "omakub-system reboot"
+  fi
+}
+
+check_packages
+check_apt_sources
+check_checkout
+check_migrations
+check_state
+check_docker
+check_login
+check_restart
+
+echo
+if ((failures > 0)); then
+  echo "$failures failed, $warnings warnings."
+  exit 1
+fi
+
+echo "All checks passed, $warnings warnings."

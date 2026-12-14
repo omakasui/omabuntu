@@ -1,23 +1,19 @@
-# Turn off default Ubuntu extensions
-gnome-extensions disable tiling-assistant@ubuntu.com
-gnome-extensions disable ubuntu-appindicators@ubuntu.com
-gnome-extensions disable ubuntu-dock@ubuntu.com
-gnome-extensions disable ding@rastersoft.com
+# Turn off the extensions the distribution enables by default (Ubuntu's)
+for uuid in tiling-assistant@ubuntu.com ubuntu-appindicators@ubuntu.com ubuntu-dock@ubuntu.com ding@rastersoft.com; do
+  if gnome-extensions info "$uuid" &>/dev/null; then
+    gnome-extensions disable "$uuid"
+  fi
+done
 
 # Install new extensions
 gext install tactile@lundal.io
 gext install just-perfection-desktop@just-perfection
 gext install blur-my-shell@aunetx
 gext install space-bar@luchrioh
-gext install undecorate@sun.wxg@gmail.com
 gext install tophat@fflewddur.github.io
 gext install AlphabeticalAppGrid@stuarthayhurst
 gext install gnome-ui-tune@itstime.tech
-if [[ $(omakub-version-codename) != "resolute" ]]; then
-  gext install quick-settings-tweaks@qwreey
-fi
 gext install icon-launcher@omakasui.org
-gext install rounded-window-corners@fxgn
 
 # The settings below need the schemas of the extensions just installed.
 omakub-gnome-extension-schemas
@@ -74,10 +70,3 @@ gsettings set org.gnome.shell.extensions.alphabetical-app-grid folder-order-posi
 ICON_PATH="$HOME/.config/omakub/branding/icon-launcher.png"
 gsettings set org.gnome.shell.extensions.icon-launcher custom-icon-path "$ICON_PATH"
 gsettings set org.gnome.shell.extensions.icon-launcher custom-command 'omakub-menu'
-
-# Configure Rounded Window Corners Reborn
-gsettings set org.gnome.shell.extensions.rounded-window-corners-reborn border-width 2
-gsettings set org.gnome.shell.extensions.rounded-window-corners-reborn skip-libadwaita-app false
-gsettings set org.gnome.shell.extensions.rounded-window-corners-reborn skip-libhandy-app false
-gsettings set org.gnome.shell.extensions.rounded-window-corners-reborn tweak-kitty-terminal true
-gsettings set org.gnome.shell.extensions.rounded-window-corners-reborn blacklist "['dev.benz.walker']"

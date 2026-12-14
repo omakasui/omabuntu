@@ -1,0 +1,7 @@
+Package: *
+Pin: origin "brave-browser-apt-release.s3.brave.com"
+Pin-Priority: -1
+
+Package: brave-*
+Pin: origin "brave-browser-apt-release.s3.brave.com"
+Pin-Priority: 500

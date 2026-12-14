@@ -7,6 +7,11 @@
 
 set -e
 
+# One update at a time; see omakub-update-lock.
+if [[ -z ${OMAKUB_UPDATE_LOCKED:-} ]]; then
+  exec omakub-update-lock "$0" "$@"
+fi
+
 trap 'echo ""; echo -e "\033[0;31mSomething went wrong during the update!\n\nPlease review the output above carefully, correct the error, and retry the update.\033[0m"' ERR
 
 if [[ $1 == "-y" ]] || omakub-update-confirm; then

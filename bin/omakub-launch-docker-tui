@@ -1,0 +1,12 @@
+#!/bin/bash
+
+# omakub:summary=Open the Docker TUI (lazydocker) with access to the Docker daemon.
+# omakub:hidden=true
+
+# Without the docker group the socket belongs to root: ask through polkit.
+# pkexec drops the environment, so TERM is carried over for the TUI to render.
+if omakub-sudo-docker; then
+  exec pkexec /usr/bin/env TERM="${TERM:-xterm-256color}" lazydocker
+else
+  exec lazydocker
+fi

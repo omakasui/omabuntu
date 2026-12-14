@@ -1,0 +1,63 @@
+#!/bin/bash
+
+# omakub:summary=Write the terminal font files from the chosen font name and size, then reload the terminals.
+# omakub:hidden=true
+
+# Terminal configs import these files: Alacritty before its own settings, so the
+# copied config holds no font of its own; kitty and Ghostty after them, so these
+# files win. They always carry a font and a size.
+
+FONT_DIR="$HOME/.local/state/omakub/current/font"
+mkdir -p "$FONT_DIR"
+
+font_name="CaskaydiaMono Nerd Font"
+font_size=9
+
+if [[ -f $FONT_DIR/name ]]; then
+  font_name=$(<"$FONT_DIR/name")
+fi
+
+if [[ -f $FONT_DIR/size ]]; then
+  font_size=$(<"$FONT_DIR/size")
+fi
+
+# TOML and Ghostty strings: backslashes and double quotes escaped.
+quoted_font_name=${font_name//\\/\\\\}
+quoted_font_name=${quoted_font_name//\"/\\\"}
+
+write_alacritty() {
+  echo "# Written by omakub-font-set and omakub-font-size-set"
+  echo "[font]"
+  echo "normal.family = \"$quoted_font_name\""
+  echo "bold.family = \"$quoted_font_name\""
+  echo "italic.family = \"$quoted_font_name\""
+  echo "size = $font_size"
+}
+
+write_kitty() {
+  echo "# Written by omakub-font-set and omakub-font-size-set"
+  echo "font_family $font_name"
+  echo "font_size $font_size"
+}
+
+# A font-family in a later file adds a fallback: the empty value clears the
+# families set before it, so this one becomes the primary font.
+write_ghostty() {
+  echo "# Written by omakub-font-set and omakub-font-size-set"
+  echo 'font-family = ""'
+  echo "font-family = \"$quoted_font_name\""
+  echo "font-size = $font_size"
+}
+
+write_alacritty >"$FONT_DIR/alacritty.toml"
+write_kitty >"$FONT_DIR/kitty.conf"
+write_ghostty >"$FONT_DIR/ghostty.conf"
+
+# The installer has no session to signal.
+if [[ ${OMAKUB_FONT_HEADLESS:-} == 1 ]]; then
+  exit 0
+fi
+
+# Alacritty reloads imported files by itself; kitty and Ghostty need a signal.
+pkill -USR1 -x kitty 2>/dev/null || true
+pkill -USR2 -x ghostty 2>/dev/null || true

@@ -1,0 +1,10 @@
+# Microsoft Edge
+# Key-URL: https://packages.microsoft.com/keys/microsoft.asc
+# Key-Fingerprints: BC528686B50D79E339D3721CEB3E94ADBE1229CF
+# Replaces: /etc/apt/sources.list.d/microsoft-edge.list
+# Vendor-Default: /etc/default/microsoft-edge
+Types: deb
+URIs: https://packages.microsoft.com/repos/edge
+Suites: stable
+Components: main
+Architectures: amd64

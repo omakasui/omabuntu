@@ -2,16 +2,13 @@
 
 # omakub:summary=Launch Walker and ensure its Elephant data provider is running.
 
-# Walker bug: window dimensions are cached on first gapplication-service activation; subsequent
-# calls with different sizes are silently capped.
-# See: https://github.com/abenz1267/walker/pull/708
+# Walker caches the window size on its first activation (abenz1267/walker#708):
+# it is restarted when the size changes.
 
 DIMS_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/omakub/walker-service-dims"
 
-# Ensure elephant (Walker data provider) is running
 pgrep -x elephant > /dev/null || elephant &
 
-# Resolve effective dimensions: defaults, overridden by caller args.
 # --height sizes the whole window; min/maxheight size the scrolled list inside it.
 width=644; height=0; minheight=300; maxheight=300
 args=("$@")
@@ -24,9 +21,8 @@ for i in "${!args[@]}"; do
   esac
 done
 
-# On X11 walker runs as a regular window, which does not grow with its content:
-# a dmenu list gets room for all its entries up front, 50px per row in the
-# omakub-default theme, up to maxheight. Under Wayland the layer shell sizes it.
+# On X11 the window does not grow with its content: a dmenu list gets 50px per
+# row up front, up to maxheight.
 entries=""
 x11_dmenu=false
 if [[ ${XDG_SESSION_TYPE:-} == "x11" && " $* " == *" --dmenu "* && " $* " != *" --inputonly "* ]]; then
@@ -49,8 +45,6 @@ if [[ ${XDG_SESSION_TYPE:-} == "x11" && " $* " == *" --dmenu "* && " $* " != *" 
   done
 fi
 
-# Kill ALL walker processes (client + service) when dimensions change.
-# Not killing on dim change causes the service to cap new windows to its initially-cached size.
 dims_key="w${width}h${height}x${minheight}-${maxheight}"
 mkdir -p "$(dirname "$DIMS_FILE")"
 if [[ $(cat "$DIMS_FILE" 2>/dev/null) != $dims_key ]] && pgrep -x walker > /dev/null; then
@@ -59,7 +53,6 @@ if [[ $(cat "$DIMS_FILE" 2>/dev/null) != $dims_key ]] && pgrep -x walker > /dev/
 fi
 echo "$dims_key" > "$DIMS_FILE"
 
-# Inject defaults only for dimensions not explicitly passed by the caller.
 defaults=()
 [[ $* != *--width*     ]] && defaults+=(--width     $width)
 [[ $* != *--minheight* ]] && defaults+=(--minheight $minheight)
