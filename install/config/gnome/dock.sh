@@ -7,6 +7,7 @@ apps=(
 	"WhatsApp.desktop"
 	"spotify.desktop"
 	"pinta.desktop"
+	"com.github.PintaProject.Pinta.desktop"
 	"Docker.desktop"
 	"org.gnome.Settings.desktop"
 	"org.gnome.Nautilus.desktop"
