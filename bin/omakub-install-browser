@@ -33,7 +33,7 @@ brave)
   ;;
 firefox)
   # The Mozilla team PPA, pinned above the snap transition package of Ubuntu.
-  # The policies come from omakub-base, in /etc/firefox/policies.
+  # The policies come from omakub-settings, in /etc/firefox/policies.
   echo "Installing Firefox..."
   install_from_source mozillateam firefox
   name="Firefox"

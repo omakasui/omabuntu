@@ -20,8 +20,9 @@ THEME_NAME=$(echo "$1" | sed -E 's/<[^>]+>//g' | tr '[:upper:]' '[:lower:]' | tr
 THEME_PATH="$THEMES_DIR/$THEME_NAME"
 
 # From a theme cloned from git, files the product runs as code (terminal configs,
-# gum.env, *.lua, vscode.json) and symlinks are left out: the templates generate
-# them. A theme without .git is the user's own and is copied whole.
+# gum.env, *.lua, vscode.json) and symlinks are left out; the templates generate
+# the terminal configs and gum.env. A theme without .git is the user's own and is
+# copied whole.
 INSTALLED_THEME_DENIED=(alacritty.toml kitty.conf ghostty.conf gum.env vscode.json)
 
 is_denied_installed_file() {
@@ -73,7 +74,7 @@ stage_installed_theme() {
   fi
 
   if ((${#dropped[@]} > 0)); then
-    echo "Left out of the installed theme, generated instead: ${dropped[*]}" >&2
+    echo "Left out of the installed theme, because they run as code: ${dropped[*]}" >&2
   fi
 }
 
