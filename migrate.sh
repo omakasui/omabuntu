@@ -34,9 +34,11 @@ if [[ ! -d $HOME/.local/share/omakub ]]; then
     exit 1
 fi
 
-# Upgrade your system
+# Upgrade your system. With the output hidden a question would not show, and the script
+# would wait for its answer: nothing is asked, and changed config files stay.
 sudo apt-get update >/dev/null
-sudo apt-get upgrade -y >/dev/null
+sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get \
+  -o DPkg::Lock::Timeout=600 -o Dpkg::Options::=--force-confold upgrade -y >/dev/null
 
 # Check for gum
 if ! command -v gum &>/dev/null; then

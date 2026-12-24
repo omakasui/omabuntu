@@ -35,4 +35,7 @@ if apt_folders_locked; then
   done
 fi
 
-exec sudo env NEEDRESTART_MODE=a "${frontend[@]}" "${scope[@]}" apt-get -o DPkg::Lock::Timeout=600 "$@"
+# Config files already on the system stay as they are. dpkg would ask about them, and
+# the answer does not reach it when the output is piped, as the installer does.
+exec sudo env NEEDRESTART_MODE=a "${frontend[@]}" "${scope[@]}" apt-get \
+  -o DPkg::Lock::Timeout=600 -o Dpkg::Options::=--force-confold "$@"
