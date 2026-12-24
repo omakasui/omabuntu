@@ -22,6 +22,7 @@ fi
 
 bash "$OMAKUB_PATH/install/release-upgrade/finish/sources.sh"
 bash "$OMAKUB_PATH/install/release-upgrade/finish/packages.sh"
+bash "$OMAKUB_PATH/install/release-upgrade/finish/dock.sh"
 bash "$OMAKUB_PATH/install/release-upgrade/finish/pipx.sh"
 bash "$OMAKUB_PATH/install/packaging/remove-snap.sh"
 bash "$OMAKUB_PATH/install/release-upgrade/finish/gnome-extensions.sh"
