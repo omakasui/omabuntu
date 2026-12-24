@@ -106,12 +106,24 @@ mv "$NEXT_THEME_PATH" "$CURRENT_THEME_PATH"
 echo "$THEME_NAME" > "$HOME/.local/state/omakub/current/theme.name"
 
 # Apps that pick a theme by name read "current" from their own folder.
-# A real file there is the user's own theme: leave it alone.
+# Only a link to one of our themes is replaced: anything else is the user's own.
 link_app_theme() {
   local theme_file="$1"
   local app_link="$2"
+  local target=""
 
-  if [[ -e $app_link && ! -L $app_link ]]; then
+  if [[ -e $app_link || -L $app_link ]]; then
+    target=$(readlink "$app_link")
+
+    if [[ $target != */omakub/current/theme/* ]]; then
+      return 0
+    fi
+  fi
+
+  # Themes installed from git have no neovim.lua, and Neovim reports a link to
+  # nothing as an error at every start.
+  if [[ ! -f $CURRENT_THEME_PATH/$theme_file ]]; then
+    rm -f "$app_link"
     return 0
   fi
 
