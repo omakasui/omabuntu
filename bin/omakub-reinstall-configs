@@ -15,6 +15,10 @@ cp -R ~/.local/share/omakub/config/* ~/.config/
 cp ~/.local/share/omakub/default/bashrc ~/.bashrc
 echo '[[ -f ~/.bashrc ]] && . ~/.bashrc' | tee ~/.bash_profile >/dev/null
 
+if omakub-cmd-present omakub-setup-nvim; then
+  omakub-setup-nvim
+fi
+
 # Apply the current theme again to the fresh configs. User themes stay.
 theme_name=$(cat ~/.local/state/omakub/current/theme.name 2>/dev/null || echo "tokyo-night")
 omakub-theme-set "$theme_name"
@@ -23,4 +27,3 @@ omakub-refresh-gnome
 omakub-refresh-keybindings
 omakub-refresh-gdm
 omakub-refresh-plymouth
-omakub-setup-nvim

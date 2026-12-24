@@ -121,6 +121,11 @@ link_app_theme() {
 
 link_app_theme btop.theme "$HOME/.config/btop/themes/current.theme"
 
+# all-themes.lua marks the Neovim config from Omabuntu: any other one stays as it is.
+if [[ -f $HOME/.config/nvim/lua/plugins/all-themes.lua ]]; then
+  link_app_theme neovim.lua "$HOME/.config/nvim/lua/plugins/theme.lua"
+fi
+
 if [[ $OMAKUB_THEME_SKIP_BACKGROUND != "1" ]]; then
   omakub-theme-bg-next
 fi
