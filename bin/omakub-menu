@@ -191,7 +191,7 @@ show_about_menu() {
 }
 
 show_setup_menu() {
-  case $(menu "Setup" "󰤆  System Sleep\n󰓎  Defaults\n󰊢  Git\n󰱔  DNS\n  Config") in
+  case $(menu "Setup" "󰤆  System\n󰓎  Defaults\n󰊢  Git\n󰱔  DNS\n  Config") in
   *System*) show_setup_system_menu ;;
   *Defaults*) show_setup_default_menu ;;
   *Git*) present_terminal omakub-setup-git ;;
