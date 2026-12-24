@@ -1,4 +1,5 @@
-if omakub-cmd-present ufw; then
+# The package, not the command: Debian keeps /usr/sbin out of the users' PATH.
+if omakub-pkg-present ufw; then
   # Allow nothing in, everything out
   sudo ufw default deny incoming
   sudo ufw default allow outgoing
