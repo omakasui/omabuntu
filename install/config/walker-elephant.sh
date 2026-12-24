@@ -5,6 +5,12 @@ cp $OMAKUB_PATH/default/walker/walker.desktop ~/.config/autostart/
 mkdir -p ~/.config/systemd/user/app-walker@autostart.service.d/
 cp $OMAKUB_PATH/default/walker/restart.conf ~/.config/systemd/user/app-walker@autostart.service.d/restart.conf
 
+# Elephant searches files with fd, which Debian and Ubuntu install as fdfind.
+if omakub-cmd-missing fd; then
+  mkdir -p ~/.local/bin
+  ln -snf /usr/bin/fdfind ~/.local/bin/fd
+fi
+
 elephant service enable
 systemctl --user start elephant.service
 
