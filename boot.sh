@@ -17,6 +17,16 @@ echo -e "\n$ascii_art\n"
 
 # unattended-upgrades can hold the package lock for minutes after boot.
 echo "Installing git: this waits if the system is still installing updates..."
+
+# PackageKit holds two more locks after login, which apt does not wait for.
+for _ in {1..300}; do
+  if ! sudo lslocks --noheadings --raw --output PATH | grep -xE "/var/(lib/apt/lists|cache/apt/archives)/lock" >/dev/null; then
+    break
+  fi
+
+  sleep 2
+done
+
 sudo apt-get -o DPkg::Lock::Timeout=600 update >/dev/null
 sudo apt-get -o DPkg::Lock::Timeout=600 install -y git >/dev/null
 

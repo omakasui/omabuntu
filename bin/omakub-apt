@@ -20,4 +20,19 @@ if [[ -n ${DEBIAN_FRONTEND:-} ]]; then
   frontend=("DEBIAN_FRONTEND=$DEBIAN_FRONTEND")
 fi
 
+# The timeout below leaves out the locks on the package lists and on the downloads,
+# which PackageKit holds after login.
+apt_folders_locked() {
+  sudo lslocks --noheadings --raw --output PATH | grep -qxE "/var/(lib/apt/lists|cache/apt/archives)/lock"
+}
+
+if apt_folders_locked; then
+  echo "Waiting for another program to finish with the packages..." >&2
+  deadline=$((SECONDS + 600))
+
+  while ((SECONDS < deadline)) && apt_folders_locked; do
+    sleep 2
+  done
+fi
+
 exec sudo env NEEDRESTART_MODE=a "${frontend[@]}" "${scope[@]}" apt-get -o DPkg::Lock::Timeout=600 "$@"
