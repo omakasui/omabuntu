@@ -7,6 +7,11 @@
 
 set -e
 
+if (($# > 0)) && [[ $1 != "-y" ]]; then
+  echo "Usage: omakub-update [-y]" >&2
+  exit 1
+fi
+
 # One update at a time; see omakub-update-lock.
 if [[ -z ${OMAKUB_UPDATE_LOCKED:-} ]]; then
   exec omakub-update-lock "$0" "$@"
