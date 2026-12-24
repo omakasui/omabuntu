@@ -20,8 +20,4 @@ mkdir -p ~/.local/state/omakub/current/font
 echo "$font_name" >~/.local/state/omakub/current/font/name
 omakub-font-apply
 
-if pgrep -x ghostty >/dev/null; then
-  omakub-notification-send -g "" -u low "You must restart Ghostty to see font change"
-fi
-
 omakub-hook font-set "$font_name"
