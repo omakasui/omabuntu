@@ -1,0 +1,54 @@
+#!/bin/bash
+
+# omakub:summary=Log out, reboot, reboot to the firmware setup, or shut down after closing application windows.
+# omakub:args=<logout|reboot|firmware|shutdown>
+# omakub:examples=omakub system logout | omakub system reboot | omakub system firmware | omakub system shutdown
+
+usage="Usage: omakub-system <logout|reboot|firmware|shutdown>"
+
+# Help anywhere on the line wins: "omakub system reboot --help" must never reboot.
+for arg in "$@"; do
+  if [[ $arg == "-h" || $arg == "--help" ]]; then
+    echo "$usage"
+    exit 0
+  fi
+done
+
+if (($# != 1)); then
+  echo "$usage" >&2
+  exit 2
+fi
+
+case $1 in
+logout)
+  omakub-state clear logout-required
+  sleep 1 # Allow apps like Chrome to shut down correctly
+  gnome-session-quit --logout --no-prompt
+  exit 0
+  ;;
+reboot)
+  command="systemctl reboot --no-wall"
+  ;;
+firmware)
+  # systemctl finds out the firmware can't do it only after the apps are gone.
+  if [[ $(busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager CanRebootToFirmwareSetup 2>/dev/null) != 's "yes"' ]]; then
+    echo "This machine cannot reboot to the firmware setup." >&2
+    exit 1
+  fi
+  command="systemctl reboot --firmware-setup --no-wall"
+  ;;
+shutdown)
+  command="systemctl poweroff --no-wall"
+  ;;
+*)
+  echo "$usage" >&2
+  exit 2
+  ;;
+esac
+
+omakub-state clear 're*-required'
+omakub-state clear logout-required
+
+# Detached, after the windows close.
+nohup bash -c "sleep 2 && $command" >/dev/null 2>&1 &
+sleep 1 # Allow apps like Chrome to shut down correctly

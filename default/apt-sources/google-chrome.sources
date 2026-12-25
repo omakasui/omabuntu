@@ -1,0 +1,10 @@
+# Google Chrome
+# Key-URL: https://dl.google.com/linux/linux_signing_key.pub
+# Key-Fingerprints: EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796
+# Replaces: /etc/apt/sources.list.d/google-chrome.list /usr/share/keyrings/google-chrome.gpg
+# Vendor-Default: /etc/default/google-chrome
+Types: deb
+URIs: https://dl.google.com/linux/chrome/deb/
+Suites: stable
+Components: main
+Architectures: amd64

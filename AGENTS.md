@@ -1,3 +1,7 @@
+# Principles
+
+[PRINCIPLES.md](PRINCIPLES.md) holds the rules every change follows. Read it before proposing a feature, an app or a default.
+
 # Style
 
 - Two spaces for indentation, no tabs
@@ -73,7 +77,7 @@ Install stage files follow this pattern:
 - keep hardware-specific logic under `install/config/hardware/`
 - prefer helper commands for package and command checks where available
 
-Raw `command -v`, `pacman`, and `pacman-key` are acceptable in bootstrap/preflight/package-helper contexts where the helper commands may not be available yet or where direct package-manager behavior is the point of the script.
+Raw `command -v`, `apt-get`, and `dpkg` are acceptable in bootstrap/preflight/package-helper contexts where the helper commands may not be available yet or where direct package-manager behavior is the point of the script.
 
 # Helper Commands
 
@@ -115,7 +119,7 @@ New migration format:
 
 Some older migrations predate these rules. Do not copy older migrations that start with shebangs, omit the leading `echo`, or hard-code `~/.local/share/omakub`.
 
-Migrations may use raw `pacman`, `command -v`, or direct config edits when needed for historical compatibility or one-off repair work.
+Migrations may use raw `apt-get`, `command -v`, or direct config edits when needed for historical compatibility or one-off repair work.
 
 Example:
 

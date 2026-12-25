@@ -34,9 +34,11 @@ if [[ ! -d $HOME/.local/share/omakub ]]; then
     exit 1
 fi
 
-# Upgrade your system
+# Upgrade your system. With the output hidden a question would not show, and the script
+# would wait for its answer: nothing is asked, and changed config files stay.
 sudo apt-get update >/dev/null
-sudo apt-get upgrade -y >/dev/null
+sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get \
+  -o DPkg::Lock::Timeout=600 -o Dpkg::Options::=--force-confold upgrade -y >/dev/null
 
 # Check for gum
 if ! command -v gum &>/dev/null; then
@@ -82,6 +84,18 @@ echo -e "\e[32mUsing branch: $OMAKUB_REF\e[0m"
 cd ~/.local/share/omakub
 git fetch origin "${OMAKUB_REF}" && git checkout "${OMAKUB_REF}"
 cd -
+
+# dev and rc use the dev packages, other branches stable; OMAKUB_CHANNEL wins.
+if [[ -n ${OMAKUB_CHANNEL:-} ]]; then
+  export OMAKUB_CHANNEL
+elif [[ $OMAKUB_REF == "dev" || $OMAKUB_REF == "rc" ]]; then
+  export OMAKUB_CHANNEL=dev
+else
+  export OMAKUB_CHANNEL=stable
+fi
+
+# The migration steps call Omabuntu commands before install.sh puts them on PATH.
+export PATH="$HOME/.local/share/omakub/bin:$PATH"
 
 # Migrate
 source "$OMAKUB_MIGRATE/all.sh"

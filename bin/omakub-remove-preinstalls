@@ -6,8 +6,8 @@
 if gum confirm "Are you sure you want to remove all preinstalled web apps, TUI wrappers, and desktop applications?"; then
   echo -e "Removing preinstalled Omabuntu applications...\n"
 
-  omakub-webapp-remove-all
-  omakub-tui-remove-all
+  omakub-webapp-remove --all
+  omakub-tui-remove --all
 
   # Only the npm wrappers this installed: a native build of the same command stays.
   for command in codex gemini copilot claude opencode playwright-cli pi ghui; do
@@ -20,7 +20,6 @@ if gum confirm "Are you sure you want to remove all preinstalled web apps, TUI w
   omakub-pkg-drop \
     libreoffice \
     libreoffice-core \
-    xournalpp \
     pinta \
     lazydocker
 fi

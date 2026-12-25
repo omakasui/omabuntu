@@ -6,35 +6,49 @@
 
 set -e
 
-if (($# == 0)); then
-  echo "Usage: omakub-channel-set [stable|rc|dev]"
-  exit 1
-else
-  channel="$1"
+# One update at a time; see omakub-update-lock.
+if [[ -z ${OMAKUB_UPDATE_LOCKED:-} ]]; then
+  exec omakub-update-lock "$0" "$@"
 fi
 
-# The release candidate uses the dev packages: the release promotes them to stable.
-case "$channel" in
-  stable)
-    branch=main
-    packages=stable
-    ;;
-  rc)
-    branch=rc
-    packages=dev
-    ;;
-  dev)
-    branch=dev
-    packages=dev
-    ;;
-  *)
-    echo "Unknown channel: $channel"
+# The branch switch rewrites this file: bash must have read all of it first.
+main() {
+  local channel="$1"
+  local branch
+  local packages
+
+  # The release candidate uses the dev packages: the release promotes them to stable.
+  case "$channel" in
+    stable)
+      branch=main
+      packages=stable
+      ;;
+    rc)
+      branch=rc
+      packages=dev
+      ;;
+    dev)
+      branch=dev
+      packages=dev
+      ;;
+    *)
+      echo "Usage: omakub-channel-set <stable|rc|dev>" >&2
+      exit 1
+      ;;
+  esac
+
+  # A branch created after the clone, like rc, is unknown until fetched.
+  if ! git -C "$OMAKUB_PATH" fetch --quiet origin "$branch"; then
+    echo "The $branch branch is not available right now." >&2
     exit 1
-    ;;
-esac
+  fi
 
-omakub-branch-set "$branch"
-omakub-refresh-apt "$packages"
+  git -C "$OMAKUB_PATH" switch "$branch"
+  omakub-refresh-apt "$packages"
 
-# The new branch may hold migrations or a new layout: apply them right away.
-omakub-update -y
+  # The new branch may hold migrations or a new layout: apply them right away.
+  omakub-update -y
+}
+
+main "$@"
+exit

@@ -18,11 +18,11 @@ done
 if [[ -f $HOME/.local/state/omakub/reboot-required || -f /var/run/reboot-required ]]; then
   echo
   if gum confirm "Updates require reboot. Ready?"; then
-    omakub-system-reboot
+    omakub-system reboot
   fi
 elif [[ -f $HOME/.local/state/omakub/logout-required ]]; then
   echo
   if gum confirm "Updates require logout. Ready?"; then
-    omakub-system-logout
+    omakub-system logout
   fi
 fi

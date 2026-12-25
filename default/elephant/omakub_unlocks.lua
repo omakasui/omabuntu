@@ -2,8 +2,8 @@
 -- Dynamic Omabuntu Unlocks Menu for Elephant/Walker
 --
 -- A "Default" entry restores the omakub-shipped Plymouth via
--- omakub-plymouth-reset. After that, every theme that has a preview-unlock.png
--- appears as a customised unlock; picking one runs omakub-plymouth-set-by-theme
+-- omakub-refresh-plymouth. After that, every theme that has a preview-unlock.png
+-- appears as a customised unlock; picking one runs omakub-theme-set-splash
 -- <theme>. Both run in a floating terminal so sudo can prompt.
 --
 Name = "omakubunlocks"
@@ -61,7 +61,7 @@ function GetEntries()
             PreviewType = "file",
             Actions = {
               activate = "omakub-launch-terminal-with-presentation "
-                .. shell_escape("omakub-plymouth-set-by-theme " .. shell_escape(theme_name)),
+                .. shell_escape("omakub-theme-set-splash " .. shell_escape(theme_name)),
             },
           })
         end
@@ -79,7 +79,7 @@ function GetEntries()
     Text = "Default  ",
     Actions = {
       activate = "omakub-launch-terminal-with-presentation "
-        .. shell_escape("omakub-plymouth-reset"),
+        .. shell_escape("omakub-refresh-plymouth"),
     },
   }
   if file_exists(default_preview) then

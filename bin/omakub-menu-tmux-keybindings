@@ -241,7 +241,7 @@ if [[ -z $WAYLAND_DISPLAY ]] || omakub-cmd-missing walker; then
   exit 0
 fi
 
-# Adjust menu height based on monitor height, with a maximum of 40% of the screen height
+# Up to 40% of the monitor height.
 monitor_height=900
 
 menu_height=$((monitor_height * 40 / 100))

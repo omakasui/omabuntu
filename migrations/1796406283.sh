@@ -1,7 +1,6 @@
 echo "Fix the WhatsApp shortcut"
 
-# Up to 1.5.3 the shortcut passed the app name as the URL. Only the shortcut
-# as installed changes: an edited or removed one stays as it is.
+# Up to 1.5.3 the shortcut passed the name as the URL. Edited shortcuts stay.
 broken_command='omakub-launch-webapp "WhatsApp" "https://web.whatsapp.com/" "WhatsApp"'
 fixed_command='omakub-launch-webapp "https://web.whatsapp.com/" "WhatsApp"'
 schema="org.gnome.settings-daemon.plugins.media-keys"

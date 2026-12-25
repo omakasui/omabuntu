@@ -3,15 +3,24 @@
 # omakub:summary=Print the desktop id of the terminal that xdg-terminal-exec opens.
 # omakub:hidden=true
 
-# Same lookup order as xdg-terminal-exec on Ubuntu: the user's folder, then
-# XDG_CONFIG_DIRS, with the desktop's list before the generic one in each.
+# Same lookup order as xdg-terminal-exec: the user's folder, then
+# XDG_CONFIG_DIRS, with the lists of the current desktops before the generic
+# one in each.
 
 config_dirs=("${XDG_CONFIG_HOME:-$HOME/.config}")
 IFS=: read -ra system_dirs <<<"${XDG_CONFIG_DIRS:-/etc/xdg}"
 config_dirs+=("${system_dirs[@]}")
 
+IFS=: read -ra desktops <<<"${XDG_CURRENT_DESKTOP:-}"
+
 for dir in "${config_dirs[@]}"; do
-  for list in "$dir/ubuntu-xdg-terminals.list" "$dir/xdg-terminals.list"; do
+  lists=()
+  for desktop in "${desktops[@]}"; do
+    lists+=("$dir/${desktop,,}-xdg-terminals.list")
+  done
+  lists+=("$dir/xdg-terminals.list")
+
+  for list in "${lists[@]}"; do
     desktop_id=$(grep -vE '^($|#)' "$list" 2>/dev/null | head -n 1)
 
     if [[ -n $desktop_id ]]; then

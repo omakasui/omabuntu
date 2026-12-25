@@ -1,4 +1,4 @@
 headline "Initializing Gnome Extensions configuration..."
 
-# Pause to assure user is ready to accept confirmations
+# Lets the user get ready for the confirmations.
 gum confirm "To install Gnome extensions, you need to accept some confirmations. Ready?"

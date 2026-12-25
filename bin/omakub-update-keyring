@@ -39,4 +39,4 @@ if [[ $force == true ]]; then
   install_options=(--reinstall -o Dpkg::Options::=--force-confnew)
 fi
 
-sudo apt-get install -y "${install_options[@]}" "$tmp_dir/omakasui-archive-keyring.deb" "$tmp_dir/omakasui-core-archive-keyring.deb"
+omakub-apt install -y "${install_options[@]}" "$tmp_dir/omakasui-archive-keyring.deb" "$tmp_dir/omakasui-core-archive-keyring.deb"

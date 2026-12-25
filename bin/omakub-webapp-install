@@ -5,7 +5,7 @@
 
 set -e
 
-ICON_DIR="$HOME/.local/share/applications/icons"
+ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
 
 if (( $# < 3 )); then
   echo -e "\e[32mLet's create a new web app you can start with the app launcher.\n\e[0m"
@@ -39,7 +39,6 @@ else
   INTERACTIVE_MODE=false
 fi
 
-# Ensure valid execution
 if [[ -z $APP_NAME || -z $APP_URL ]]; then
   echo "You must set app name and app URL!"
   exit 1
@@ -90,7 +89,8 @@ else
   EXEC_COMMAND="omakub-launch-webapp $(desktop_exec_quote "$APP_URL") $(desktop_exec_quote "$APP_NAME")"
 fi
 
-# Create application .desktop file
+# A new home may not have the folder yet.
+mkdir -p "$HOME/.local/share/applications"
 DESKTOP_FILE="$HOME/.local/share/applications/$APP_NAME.desktop"
 
 cat >"$DESKTOP_FILE" <<EOF
@@ -105,16 +105,15 @@ Icon=$ICON_PATH
 StartupNotify=true
 StartupWMClass=$(echo "$APP_NAME" | sed 's/[^a-zA-Z0-9]//g' | tr '[:upper:]' '[:lower:]')
 Categories=GTK;
+X-Omakub-WebApp=true
 EOF
 
-# Add mime types if provided
 if [[ -n $MIME_TYPES ]]; then
   echo "MimeType=$MIME_TYPES" >>"$DESKTOP_FILE"
 fi
 
 chmod +x "$DESKTOP_FILE"
 
-# Add to Web Apps folder in app grid
 omakub-gnome-grid-folder-add "$APP_NAME.desktop" "Web Apps"
 
 if [[ $INTERACTIVE_MODE == true ]]; then

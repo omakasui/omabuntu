@@ -12,7 +12,6 @@ mkdir -p ~/.local/share/applications
 cp ~/.local/share/omakub/applications/*.desktop ~/.local/share/applications/
 cp ~/.local/share/omakub/applications/hidden/*.desktop ~/.local/share/applications/
 
-# Refresh the webapps, TUIs, and npm wrappers
 bash $OMAKUB_PATH/install/packaging/icons.sh
 bash $OMAKUB_PATH/install/packaging/webapps.sh
 bash $OMAKUB_PATH/install/packaging/tuis.sh

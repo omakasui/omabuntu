@@ -11,11 +11,16 @@ if [[ -z $1 ]]; then
   exit 1
 fi
 
+# Build dependencies come with the language that needs them, not with the base
+# install: native gems, Erlang built by kerl, the Rust and OCaml toolchains.
+install_build_deps() {
+  omakub-pkg-add build-essential pkg-config "$@"
+}
+
 install_php() {
   echo -e "Installing PHP...\n"
-  sudo apt-get -y install php composer --no-install-recommends
+  omakub-apt -y install php composer --no-install-recommends
 
-  # Install commonly used PHP extensions if available
   local extensions_to_install=(
     curl
     apcu
@@ -41,13 +46,14 @@ install_php() {
   done
 
   if [[ ${#available_extensions[@]} -gt 0 ]]; then
-    sudo apt-get install -y --no-install-recommends "${available_extensions[@]}"
+    omakub-apt install -y --no-install-recommends "${available_extensions[@]}"
   fi
 }
 
 case "$1" in
 ruby)
   echo -e "Installing Ruby on Rails...\n"
+  install_build_deps libyaml-dev libffi-dev libssl-dev zlib1g-dev libsqlite3-dev libpq-dev
   mise settings add ruby.compile false
   mise settings add idiomatic_version_file_enable_tools ruby
   mise use --global ruby@latest
@@ -82,12 +88,14 @@ python)
   ;;
 elixir)
   echo -e "Installing Elixir...\n"
+  install_build_deps autoconf m4 libncurses-dev libssl-dev
   mise use --global erlang@latest
   mise use --global elixir@latest
   mise x elixir -- mix local.hex --force
   ;;
 phoenix)
   echo -e "Installing Phoenix Framework...\n"
+  install_build_deps autoconf m4 libncurses-dev libssl-dev
   # Ensure Erlang/Elixir first
   mise use --global erlang@latest
   mise use --global elixir@latest
@@ -100,6 +108,7 @@ phoenix)
   ;;
 rust)
   echo -e "Installing Rust...\n"
+  install_build_deps
   bash -c "$(curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs)" -- -y
   ;;
 java)
@@ -113,6 +122,7 @@ zig)
   ;;
 ocaml)
   echo -e "Installing OCaml...\n"
+  install_build_deps bubblewrap unzip
   bash -c "$(curl -fsSL https://raw.githubusercontent.com/ocaml/opam/master/shell/install.sh)"
   opam init --yes
   eval "$(opam env)"

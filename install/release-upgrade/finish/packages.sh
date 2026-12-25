@@ -4,7 +4,7 @@ set -e
 saved_packages="$OMAKUB_RELEASE_UPGRADE_STATE/packages"
 
 # Omakasui builds carry the codename in their version (+noble < +resolute), so they upgrade here.
-sudo apt-get -y -o Dpkg::Options::=--force-confold dist-upgrade
+omakub-apt -y -o Dpkg::Options::=--force-confold dist-upgrade
 
 bash "$OMAKUB_PATH/install/packaging/base.sh"
 
@@ -22,7 +22,7 @@ if [[ -f $saved_packages ]]; then
     if [[ -z $candidate || $candidate == "(none)" ]]; then
       unavailable+=("$package")
     else
-      sudo apt-get -y install "$package"
+      omakub-apt -y install "$package"
     fi
   done <"$saved_packages"
 

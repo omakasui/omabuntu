@@ -36,4 +36,4 @@ done
 # One-line sources from the old setup would duplicate the ones above.
 sudo rm -f /etc/apt/sources.list.d/omakasui.list /etc/apt/sources.list.d/omakasui-core.list
 
-sudo apt-get update
+omakub-apt update
