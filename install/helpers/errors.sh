@@ -1,4 +1,3 @@
-# Track if we're already handling an error to prevent double-trapping
 ERROR_HANDLING=false
 
 # Drain pending terminal responses (OSC 11, CPR, etc.) left by gum
@@ -36,7 +35,6 @@ catch_errors() {
 
   echo
 
-  # Show last lines from the log for quick context
   if [[ -f ${OMAKUB_INSTALL_LOG_FILE:-} ]]; then
     echo "Recent log output:"
     tail -10 "$OMAKUB_INSTALL_LOG_FILE" | sed 's/\x1b\[[0-9;]*m//g' | while IFS= read -r line; do
@@ -78,7 +76,6 @@ exit_handler() {
   fi
 }
 
-# Set up traps
 trap catch_errors ERR
 trap 'exit 130' INT TERM # Handle Ctrl+C and termination gracefully
 trap exit_handler EXIT

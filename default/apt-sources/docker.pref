@@ -1,0 +1,7 @@
+Package: *
+Pin: origin "download.docker.com"
+Pin-Priority: -1
+
+Package: docker-* containerd.io
+Pin: origin "download.docker.com"
+Pin-Priority: 500

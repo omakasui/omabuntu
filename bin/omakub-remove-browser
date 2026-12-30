@@ -26,20 +26,21 @@ chrome)
   echo "Removing Chrome..."
   set_fallback_default_browser google-chrome.desktop
   omakub-pkg-drop google-chrome-stable
+  omakub-apt-source-remove google-chrome
   rm -f ~/.config/chrome-flags.conf
-  sudo rm -f /etc/opt/chrome/policies/managed/color.json
   ;;
 edge)
   echo "Removing Edge..."
   set_fallback_default_browser microsoft-edge.desktop
   omakub-pkg-drop microsoft-edge-stable
+  omakub-apt-source-remove microsoft-edge
   rm -f ~/.config/microsoft-edge-stable-flags.conf
-  sudo rm -f /etc/opt/edge/policies/managed/color.json
   ;;
 brave)
   echo "Removing Brave..."
   set_fallback_default_browser brave-browser.desktop
   omakub-pkg-drop brave-browser
+  omakub-apt-source-remove brave-browser
   rm -f ~/.config/brave-flags.conf
 
   # The policies there serve every Brave channel: kept while one is installed.
@@ -51,6 +52,7 @@ firefox)
   echo "Removing Firefox..."
   set_fallback_default_browser firefox.desktop
   omakub-pkg-drop firefox
+  omakub-apt-source-remove mozillateam
   ;;
 zen)
   echo "Removing Zen..."

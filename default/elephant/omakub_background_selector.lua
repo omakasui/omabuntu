@@ -27,7 +27,7 @@ function GetEntries()
   local home = os.getenv("HOME")
 
   -- Read current theme name
-  local theme_name_file = io.open(home .. "/.config/omakub/current/theme.name", "r")
+  local theme_name_file = io.open(home .. "/.local/state/omakub/current/theme.name", "r")
   local theme_name = theme_name_file and theme_name_file:read("*l") or nil
   if theme_name_file then
     theme_name_file:close()
@@ -35,7 +35,7 @@ function GetEntries()
 
   -- Directories to search
   local dirs = {
-    home .. "/.config/omakub/current/theme/backgrounds",
+    home .. "/.local/state/omakub/current/theme/backgrounds",
   }
   if theme_name then
     table.insert(dirs, home .. "/.config/omakub/backgrounds/" .. theme_name)

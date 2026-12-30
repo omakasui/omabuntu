@@ -80,7 +80,6 @@ Omabuntu is built on:
 | **Alacritty/Kitty/Ghostty** | Terminals            | `~/.config/<terminal>/`    |
 | **Walker**                  | Application launcher | `~/.config/walker/`        |
 | **Neovim/LazyVim**          | Text editor          | `~/.config/nvim/`          |
-| **Zellij**                  | Terminal multiplexer | `~/.config/zellij/`        |
 | **Starship**                | Shell prompt         | `~/.config/starship.toml`  |
 
 ## Command Discovery
@@ -109,7 +108,7 @@ cat $(which omakub-theme-set)
 | `omakub-theme-*`            | Theme management                          | `omakub-theme-set <name>`     |
 | `omakub-install-*`          | Install optional software                 | `omakub-install-docker-dbs`   |
 | `omakub-launch-*`           | Launch apps                               | `omakub-launch-browser`       |
-| `omakub-cmd-*`              | System commands                           | `omakub-system-shutdown`      |
+| `omakub-cmd-*`              | System commands                           | `omakub-system shutdown`      |
 | `omakub-font-*`             | Font management                           | `omakub-font-set <name>`      |
 | `omakub-gnome-keybinding-*` | Keybinding management                     | `omakub-gnome-keybinding-add` |
 | `omakub-update`             | System update                             | `omakub-update`               |
@@ -174,7 +173,6 @@ gsettings set org.gnome.desktop.wm.keybindings close "['<Super>w']"
 | neovim    | `~/.config/nvim/`                  |
 | starship  | `~/.config/starship.toml`          |
 | git       | `~/.config/git/config`             |
-| zellij    | `~/.config/zellij/`                |
 
 ## Safe Customization Patterns
 
@@ -261,7 +259,7 @@ Theme files affect:
 
 - GNOME appearance (GTK theme, icons, cursor)
 - Terminal colors (alacritty, kitty)
-- Editor themes (VS Code, Neovim, Obsidian)
+- Editor themes (VS Code, Neovim)
 - Background wallpaper
 
 ### Keybindings
@@ -294,7 +292,6 @@ gsettings get org.gnome.settings-daemon.plugins.media-keys custom-keybindings
 omakub-font-list               # Available fonts
 omakub-font-current            # Current font
 omakub-font-set <name>         # Change font
-omakub-font-size-current       # Current font size
 omakub-font-size-set <size>    # Change font size
 ```
 
@@ -309,9 +306,9 @@ omakub-install-terminal <name> # Install and set default terminal
 
 # Available installers (omakub-install-* in ~/.local/share/omakub/bin):
 # - Browsers: brave, chromium, firefox, zen
-# - Dev tools: docker, neovim, visual-studio-code, cursor, zed, github-cli
-# - Terminals: alacritty, kitty
-# - Utilities: 1password, obsidian, signal, discord, spotify, obs-studio
+# - Dev tools: docker, neovim, visual-studio-code, zed, github-cli
+# - Terminals: alacritty, ghostty, kitty
+# - Services: bitwarden, dropbox, spotify
 # And many more...
 
 # Application folder management (for GNOME app grid)
@@ -335,15 +332,18 @@ gsettings set org.gnome.settings-daemon.plugins.color night-light-temperature 40
 ```bash
 omakub-update                  # Full system update (Ubuntu + Omabuntu)
 omakub-state                   # Show Omabuntu state/version
-omakub-system-shutdown            # Shutdown
-omakub-system-reboot              # Reboot
-omakub-system-logout              # Logout
+omakub-system shutdown            # Shutdown
+omakub-system reboot              # Reboot
+omakub-system logout              # Logout
 omakub-system-lock         # Lock screen
 ```
 
 ## Troubleshooting
 
 ```bash
+# Start here: what is off, with the command that fixes it (read-only)
+omakub-doctor
+
 # Reset specific config to defaults
 omakub-refresh-<app>
 
@@ -354,9 +354,6 @@ omakub-refresh-config <config-file>
 
 # Refresh all GNOME settings
 omakub-refresh-gnome
-
-# Check for updates
-omakub-update-available
 ```
 
 ## Decision Framework
@@ -383,7 +380,7 @@ This skill intentionally does not cover Omabuntu source development. Do not use 
 
 - "Change my theme to catppuccin" -> `omakub-theme-set catppuccin`
 - "Add a keybinding for Ctrl+Alt+E to open file manager" -> `omakub-gnome-keybinding-add "File Manager" "nautilus" "<Primary><Alt>e"`
-- "Install Visual Studio Code" -> `omakub-install-vscode`
+- "Install Visual Studio Code" -> `omakub-install-editor vscode`
 - "Make the terminal font bigger" -> `omakub-font-size-set 12`
 - "Set up night light to turn on automatically" -> `gsettings set org.gnome.settings-daemon.plugins.color night-light-enabled true; gsettings set org.gnome.settings-daemon.plugins.color night-light-schedule-automatic true`
 - "Customize the tokyo-night theme colors" -> Create `~/.config/omakub/themes/tokyo-night-custom/` by copying from stock, then edit

@@ -9,7 +9,6 @@ if [[ -z $1 ]]; then
   exit 1
 fi
 
-# Check if the specified terminal emulator is installed
 if ! command -v "$1" &> /dev/null; then
   echo "Terminal emulator '$1' not found. Please install it first."
   exit 1

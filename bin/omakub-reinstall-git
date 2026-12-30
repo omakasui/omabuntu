@@ -4,16 +4,13 @@
 
 set -e
 
-# Reinstall the Omakub configuration directory from the git source.
-
 DEFAULT_URL="https://github.com/omakasui/omabuntu.git"
 DEFAULT_BRANCH="main"
 
 REMOTE_URL=$(git -C "$OMAKUB_PATH" remote get-url origin 2>/dev/null || echo "$DEFAULT_URL")
 BRANCH=$(git -C "$OMAKUB_PATH" rev-parse --abbrev-ref HEAD 2>/dev/null || echo "$DEFAULT_BRANCH")
 
-# Prefer HTTPS for cloning: avoids needing SSH keys configured, which
-# matters if reinstall is being run as a recovery action.
+# HTTPS: a recovery must not depend on SSH keys.
 case "$REMOTE_URL" in
   git@github.com:*) REMOTE_URL="https://github.com/${REMOTE_URL#git@github.com:}" ;;
 esac

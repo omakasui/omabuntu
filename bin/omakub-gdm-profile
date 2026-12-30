@@ -4,11 +4,8 @@
 # omakub:requires-sudo=true
 # omakub:hidden=true
 
-# GDM runs the greeter with DCONF_PROFILE set to its user: gdm on Ubuntu,
-# Debian-gdm on Debian. gdm3's profile for it in /usr/share/dconf/profile reads
-# no system database, so /etc/dconf/db/gdm.d is ignored until a profile in
-# /etc, which wins over it, adds system-db:gdm. The copy keeps gdm3's file-db
-# path for each suite.
+# The greeter reads the dconf profile of the GDM user (gdm, or Debian-gdm), which
+# has no system database: a copy in /etc adds system-db:gdm, keeping gdm3's file-db.
 
 set -e
 

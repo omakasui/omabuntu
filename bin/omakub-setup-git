@@ -1,0 +1,116 @@
+#!/bin/bash
+
+# omakub:summary=Set the name and email for your git commits, and sign in to GitHub.
+# omakub:args=[--name <name>] [--email <email>]
+# omakub:examples=omakub setup git | omakub setup git --name "Jane Doe" --email jane@example.com
+
+set -e
+
+usage() {
+  cat <<USAGE
+Usage: omakub-setup-git [--name <name>] [--email <email>]
+
+Without options, asks for the name and email used for git commits and offers
+to sign in to GitHub. With either option, sets what was given and asks nothing.
+USAGE
+}
+
+name=$(git config --global user.name || true)
+email=$(git config --global user.email || true)
+interactive=1
+set_name=0
+set_email=0
+
+while (($#)); do
+  case "$1" in
+  --name)
+    if [[ -z ${2:-} ]]; then
+      usage >&2
+      exit 1
+    fi
+    name=$2
+    interactive=0
+    set_name=1
+    shift 2
+    ;;
+  --email)
+    if [[ -z ${2:-} ]]; then
+      usage >&2
+      exit 1
+    fi
+    email=$2
+    interactive=0
+    set_email=1
+    shift 2
+    ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  *)
+    echo "Unknown option: $1" >&2
+    usage >&2
+    exit 1
+    ;;
+  esac
+done
+
+if ((interactive)); then
+  name=$(gum input --no-show-help --value "$name" --placeholder "Jane Doe" --prompt "Name for git commits> ")
+  email=$(gum input --no-show-help --value "$email" --placeholder "you@example.com" --prompt "Email for git commits> ")
+  set_name=1
+  set_email=1
+fi
+
+# The Compose, Space, n/e shortcuts; the rest of ~/.XCompose stays.
+set_compose_identity() {
+  local key=$1
+  local value=$2
+  local file
+
+  if [[ ! -f ~/.XCompose ]]; then
+    return 0
+  fi
+
+  value=${value//\\/\\\\}
+  value=${value//\"/\\\"}
+
+  # Write through a symlink, so a ~/.XCompose managed elsewhere stays managed.
+  file=$(readlink -f ~/.XCompose)
+
+  KEY="<Multi_key> <space> <$key> :" LINE="<Multi_key> <space> <$key> : \"$value\"" \
+    awk 'index($0, ENVIRON["KEY"]) == 1 { print ENVIRON["LINE"]; found = 1; next }
+      { print }
+      END { if (!found) print ENVIRON["LINE"] }' \
+    "$file" >"$file.new"
+
+  # Renamed into place, keeping the mode, so a write is never partial.
+  chmod --reference="$file" "$file.new"
+  mv "$file.new" "$file"
+}
+
+if ((set_name)) && [[ -n ${name//[[:space:]]/} ]]; then
+  git config --global user.name "$name"
+  set_compose_identity n "$name"
+fi
+
+if ((set_email)) && [[ -n ${email//[[:space:]]/} ]]; then
+  git config --global user.email "$email"
+  set_compose_identity e "$email"
+fi
+
+if [[ -f ~/.XCompose ]]; then
+  omakub-restart-xcompose >/dev/null 2>&1 || true
+fi
+
+if ((interactive)); then
+  echo
+
+  if omakub-cmd-missing gh; then
+    echo "Install the GitHub CLI (gh) to sign in to GitHub."
+  elif gh auth status --hostname github.com >/dev/null 2>&1; then
+    echo "Already signed in to GitHub."
+  elif gum confirm --no-show-help "Sign in to GitHub now?"; then
+    gh auth login
+  fi
+fi

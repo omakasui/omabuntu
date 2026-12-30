@@ -36,7 +36,7 @@ comm -12 <(third_party_packages) <(installed_packages) >"$state_dir/packages"
 omakub-version-channel >"$state_dir/channel"
 omakub-version-codename >"$state_dir/from"
 
-# A held snapd can keep the upgrader from computing the upgrade; the repair removes snap again.
+# A snapd hold left by 1.5 or earlier can keep the upgrader from computing the upgrade.
 sudo apt-mark unhold snapd >/dev/null 2>&1 || true
 
 # Open a terminal at the first login on the new release to run the repair.

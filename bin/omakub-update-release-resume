@@ -3,11 +3,8 @@
 # omakub:summary=Open the terminal that finishes an Ubuntu release upgrade, after Ubuntu's welcome window.
 # omakub:hidden=true
 
-# At the first login on a new release Ubuntu shows its welcome window
-# (gnome-initial-setup-upgrade-login.service) until the user closes it. Opened
-# at the same time, the finishing terminal ends up hidden under it, so it waits
-# for the window first. The window runs only for a home that went through the
-# initial setup and has no upgrade-<version>-done stamp yet.
+# Waits for Ubuntu's welcome window (gnome-initial-setup-upgrade-login.service),
+# shown at the first login on a new release, which would hide the terminal.
 
 omakub-update-release-pending >/dev/null || exit 0
 

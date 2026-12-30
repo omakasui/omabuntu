@@ -1,0 +1,22 @@
+#!/bin/bash
+
+# omakub:summary=Stop the update when the root filesystem is nearly full.
+# omakub:hidden=true
+
+# apt checks space for downloads only, and a full disk halfway through dpkg leaves
+# packages half-installed. OMAKUB_UPDATE_FORCE=1 skips the check.
+
+set -e
+
+required_gib=2
+
+if [[ ${OMAKUB_UPDATE_FORCE:-0} == 1 ]]; then
+  exit 0
+fi
+
+available_bytes=$(df --output=avail --block-size=1 / | tail -n 1 | tr -d ' ')
+
+if [[ $available_bytes =~ ^[0-9]+$ ]] && ((available_bytes < required_gib * 1024 * 1024 * 1024)); then
+  echo -e "\e[31mThe update needs at least $required_gib GiB free on /. Free some space (sudo apt-get clean helps), then retry.\e[0m" >&2
+  exit 1
+fi

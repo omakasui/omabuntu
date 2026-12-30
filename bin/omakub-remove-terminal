@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# omakub:summary=Remove a terminal installed from the Omabuntu menu; Alacritty becomes the default if it was.
+# omakub:args=<ghostty|kitty>
+# omakub:examples=omakub remove terminal kitty
+# omakub:requires-sudo=true
+
+case $1 in
+ghostty) desktop_id="com.mitchellh.ghostty.desktop"; name="Ghostty" ;;
+kitty) desktop_id="kitty.desktop"; name="Kitty" ;;
+*)
+  echo "Usage: omakub-remove-terminal <ghostty|kitty>"
+  exit 1
+  ;;
+esac
+
+package="$1"
+
+# Alacritty is part of the base install: it takes over before the terminal goes.
+if [[ $(omakub-default-terminal) == "$package" ]]; then
+  omakub-install-terminal alacritty
+fi
+
+echo "Removing $name..."
+omakub-pkg-drop "$package"
+rm -f "$HOME/.local/share/xdg-terminals/$desktop_id"

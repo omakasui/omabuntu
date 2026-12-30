@@ -1,0 +1,37 @@
+#!/bin/bash
+
+# omakub:summary=Install an editor from the Omabuntu menu: VS Code with the current theme, Zed, or Doom Emacs.
+# omakub:args=<vscode|zed|emacs>
+# omakub:examples=omakub install editor zed
+# omakub:requires-sudo=true
+
+set -e
+
+case $1 in
+vscode)
+  echo "Installing Visual Studio Code..."
+  omakub-apt-source-add vscode
+  omakub-apt update
+  omakub-pkg-add code
+
+  mkdir -p ~/.config/Code/User
+  omakub-theme-set-vscode
+  ;;
+zed)
+  echo "Installing Zed..."
+  omakub-pkg-add zed
+  ;;
+emacs)
+  echo "Installing Doom Emacs..."
+  omakub-pkg-add emacs
+
+  if [[ ! -d ~/.config/emacs ]]; then
+    git clone --depth 1 https://github.com/doomemacs/doomemacs ~/.config/emacs
+  fi
+  ~/.config/emacs/bin/doom install
+  ;;
+*)
+  echo "Usage: omakub-install-editor <vscode|zed|emacs>" >&2
+  exit 1
+  ;;
+esac

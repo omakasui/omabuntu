@@ -1,5 +1,4 @@
-# Disable Ubuntu release upgrade prompts: do-release-upgrade disables the Omakasui
-# repositories and leaves the desktop half-broken, so Omabuntu must drive the switch.
+# No Ubuntu release upgrade prompts: omakub update release drives the switch.
 release_upgrades_config=/etc/update-manager/release-upgrades
 
 if [[ -f $release_upgrades_config ]]; then

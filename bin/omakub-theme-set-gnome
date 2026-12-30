@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# omakub:summary=Apply the current theme to GNOME color mode and icon settings.
+# omakub:summary=Apply the current theme to GNOME color mode, icons and the TopHat meters.
 # omakub:hidden=true
 
 # Change gnome modes
-GTK_THEME=~/.config/omakub/current/theme/gtk.theme
-GTK_LIGHT_MODE=~/.config/omakub/current/theme/light.mode
+GTK_THEME=~/.local/state/omakub/current/theme/gtk.theme
+GTK_LIGHT_MODE=~/.local/state/omakub/current/theme/light.mode
 
 if [[ -f $GTK_THEME ]]; then
   OMAKUB_GTK_THEME=$(<$GTK_THEME)
@@ -26,7 +26,7 @@ else
 fi
 
 # Change gnome accent color
-GNOME_ACCENT_THEME=~/.config/omakub/current/theme/accent.theme
+GNOME_ACCENT_THEME=~/.local/state/omakub/current/theme/accent.theme
 if [[ -f $GNOME_ACCENT_THEME ]]; then
   gsettings set org.gnome.desktop.interface accent-color "$(<$GNOME_ACCENT_THEME)" 2>/dev/null || true
 else
@@ -34,7 +34,7 @@ else
 fi
 
 # Change gnome cursor theme color
-GNOME_CURSOR_THEME=~/.config/omakub/current/theme/cursor.theme
+GNOME_CURSOR_THEME=~/.local/state/omakub/current/theme/cursor.theme
 if [[ -f $GNOME_CURSOR_THEME ]]; then
   gsettings set org.gnome.desktop.interface cursor-theme "$(<$GNOME_CURSOR_THEME)"
 else
@@ -42,9 +42,19 @@ else
 fi
 
 # Change gnome icon theme color
-GNOME_ICONS_THEME=~/.config/omakub/current/theme/icons.theme
+GNOME_ICONS_THEME=~/.local/state/omakub/current/theme/icons.theme
 if [[ -f $GNOME_ICONS_THEME ]]; then
   gsettings set org.gnome.desktop.interface icon-theme "$(<$GNOME_ICONS_THEME)"
 else
   gsettings set org.gnome.desktop.interface icon-theme "${OMAKUB_GTK_THEME}"
+fi
+
+# Change TopHat meter color
+GNOME_TOPHAT_THEME=~/.local/state/omakub/current/theme/tophat.theme
+if [[ -f $GNOME_TOPHAT_THEME ]]; then
+  gsettings set org.gnome.shell.extensions.tophat meter-fg-color "$(<$GNOME_TOPHAT_THEME)" 2>/dev/null || true
+elif [[ -f $GTK_LIGHT_MODE ]]; then
+  gsettings set org.gnome.shell.extensions.tophat meter-fg-color "#e92020" 2>/dev/null || true
+else
+  gsettings set org.gnome.shell.extensions.tophat meter-fg-color "#33ccff" 2>/dev/null || true
 fi

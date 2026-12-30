@@ -218,8 +218,9 @@ convert_args+=(-resize "${pixel_width}x${pixel_height}" -threshold "${threshold}
 tmp_output=$(mktemp)
 trap 'rm -f "$tmp_output"' EXIT
 
+# LC_ALL=C: awk writes the bytes of each character, and gawk would encode them again.
 if [[ $mode == "braille" ]]; then
-  if ! convert "${convert_args[@]}" | awk '
+  if ! convert "${convert_args[@]}" | LC_ALL=C awk '
     BEGIN {
       dot[0,0] = 1
       dot[0,1] = 2
@@ -289,7 +290,7 @@ if [[ $mode == "braille" ]]; then
     exit 1
   fi
 else
-  if ! convert "${convert_args[@]}" | awk '
+  if ! convert "${convert_args[@]}" | LC_ALL=C awk '
     BEGIN {
       block["11"] = sprintf("%c%c%c", 226, 150, 136)
       block["10"] = sprintf("%c%c%c", 226, 150, 128)

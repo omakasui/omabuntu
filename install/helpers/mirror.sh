@@ -1,4 +1,3 @@
-# Ensure we have curl available
 if ! command -v curl &> /dev/null; then
   omakub-pkg-add curl
 fi

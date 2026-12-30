@@ -1,0 +1,9 @@
+# Docker CE
+# Key-URL: https://download.docker.com/linux/ubuntu/gpg
+# Key-Fingerprints: 9DC858229FC7DD38854AE2D88D81803C0EBFCD88
+# Replaces: /etc/apt/sources.list.d/docker.list /etc/apt/keyrings/docker.asc
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: {codename}
+Components: stable
+Architectures: {arch}

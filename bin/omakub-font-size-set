@@ -12,19 +12,10 @@ else
 fi
 
 if [[ $FONT_SIZE =~ ^[0-9]+$ ]]; then
-  if [[ -f ~/.config/alacritty/alacritty.toml ]]; then
-    sed -i "s/^size = .*$/size = $FONT_SIZE/g" ~/.config/alacritty/alacritty.toml
-  fi
-
-  if [[ -f ~/.config/kitty/kitty.conf ]]; then
-    sed -i "s/^font_size .*/font_size $FONT_SIZE/g" ~/.config/kitty/kitty.conf
-    pkill -USR1 kitty
-  fi
-
-  if [[ -f ~/.config/ghostty/config ]]; then
-    sed -i "s/^font-size\s*=\s*[0-9]\+/font-size = $FONT_SIZE/g" ~/.config/ghostty/config
-    pkill -SIGUSR2 ghostty
-  fi
+  mkdir -p ~/.local/state/omakub/current/font
+  echo "$FONT_SIZE" >~/.local/state/omakub/current/font/size
+  omakub-font-apply
 else
   echo "Font size must be a number."
+  exit 1
 fi

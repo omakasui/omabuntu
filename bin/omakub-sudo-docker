@@ -1,0 +1,32 @@
+#!/bin/bash
+
+# omakub:summary=Succeed when Docker needs sudo, fail when it can be used directly.
+# omakub:args=[--configured]
+# omakub:hidden=true
+
+# Users stay out of the root-equivalent docker group: Docker goes through sudo
+# or polkit. Exits 0 when sudo is needed:
+#   (default)      now, by whether this process can write the socket
+#   --configured   once the account's groups apply
+
+DOCKER_SOCKET="${OMAKUB_DOCKER_SOCKET:-/var/run/docker.sock}"
+
+case "${1:-}" in
+--configured)
+  if id -nG "$USER" 2>/dev/null | grep -qw docker; then
+    exit 1
+  fi
+  exit 0
+  ;;
+"")
+  # A missing socket counts as needing sudo: starting the daemon needs root anyway.
+  if [[ -w $DOCKER_SOCKET ]]; then
+    exit 1
+  fi
+  exit 0
+  ;;
+*)
+  echo "Usage: omakub-sudo-docker [--configured]" >&2
+  exit 2
+  ;;
+esac

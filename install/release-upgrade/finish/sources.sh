@@ -41,7 +41,7 @@ for disabled_file in "$sources_dir"/*.list.disabled; do
   sudo rm "$disabled_file"
 done
 
-# Third-party sources: rewrite the codename (docker, tailscale, PPAs) and undo the
+# Third-party sources: rewrite the codename (docker, PPAs) and undo the
 # upgrader's disabling. Sources without a codename (mise, vscode, ...) are only re-enabled.
 for source_file in "$sources_dir"/*.sources "$sources_dir"/*.list; do
   source_name=$(basename "$source_file")
@@ -64,6 +64,6 @@ for source_file in "$sources_dir"/*.sources "$sources_dir"/*.list; do
 done
 
 # A third-party repository without packages for the new release should not stop the repair.
-if ! sudo apt-get update; then
+if ! omakub-apt update; then
   echo -e "\e[33mSome repositories failed to update: check $sources_dir for releases they do not provide yet.\e[0m"
 fi

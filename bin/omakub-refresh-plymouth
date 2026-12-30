@@ -1,10 +1,19 @@
 #!/bin/bash
 
-# omakub:summary=Overwrite the user config for Plymouth boot sequence with the Omabuntu default and rebuild it.
+# omakub:summary=Overwrite the Plymouth boot theme with the Omabuntu default and rebuild the initramfs.
 # omakub:requires-sudo=true
 
+# Plymouth may break encrypted boot on LVM: the boot screen stays as it is.
+if omakub-system-lvm; then
+  echo "LVM detected: the boot screen stays as it is."
+  exit 0
+fi
+
 sudo mkdir -p /usr/share/plymouth/themes/omakub
-sudo find ~/.local/share/omakub/default/plymouth -maxdepth 1 -type f -exec cp -t /usr/share/plymouth/themes/omakub/ {} +
+sudo find "$OMAKUB_PATH/default/plymouth" -maxdepth 1 -type f -exec cp -t /usr/share/plymouth/themes/omakub/ {} +
+
+# Ubuntu picks the theme through the default.plymouth alternative.
 sudo update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/omakub/omakub.plymouth 100
 sudo update-alternatives --set default.plymouth /usr/share/plymouth/themes/omakub/omakub.plymouth
+
 sudo update-initramfs -u

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omakub:summary=Overwrite the GDM theme with the Omabuntu default.
+# omakub:summary=Overwrite the GDM login screen with the Omabuntu default logo and background.
 # omakub:requires-sudo=true
 
-exec omakub-gdm-reset
+exec omakub-gdm-set "$OMAKUB_PATH/default/gdm/background.png" "$OMAKUB_PATH/default/plymouth/logo.png"

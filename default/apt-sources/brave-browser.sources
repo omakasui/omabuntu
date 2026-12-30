@@ -1,0 +1,9 @@
+# Brave browser
+# Key-URL: https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+# Key-Fingerprints: DBF1A116C220B8C7164F98230686B78420038257 47D32A74E9A9E013A4B4926C68D513D36A73CD96 B2A3DCA350E67256740DF904DE4EC67BE4B0DCA0
+# Replaces: /etc/apt/sources.list.d/brave-browser-release.list /usr/share/keyrings/brave-browser-archive-keyring.gpg
+Types: deb
+URIs: https://brave-browser-apt-release.s3.brave.com/
+Suites: stable
+Components: main
+Architectures: amd64
